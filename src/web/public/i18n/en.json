@@ -112,7 +112,26 @@
     "undonePhrase": "Undid the phrase"
   },
   "common": {
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
+  },
+  "about": {
+    "open": "About Blinker",
+    "title": "About Blinker",
+    "intro": "Blinker helps a person who communicates with blinks and head movements to talk. It takes the place of a paper letter board: the camera watches the face, Blinker counts the signals, picks a letter and says it aloud.",
+    "howTitle": "How it works",
+    "how": "First the column, then the row. Blinks and looks at the hand add up to a number, and a pause takes it. The chosen letters build a sentence, which Blinker reads aloud only when asked.",
+    "signalsTitle": "Signals",
+    "signal": {
+      "blink": "A strong blink: +1.",
+      "hand": "A look at the hand (a quick turn of the head to the left and back): +5.",
+      "nod": "A nod: yes; without a number it is a space.",
+      "shake": "A head shake: no; it undoes the last letter.",
+      "right": "Head right: read the sentence aloud."
+    },
+    "privacyTitle": "Privacy",
+    "privacy": "Everything stays on this device. The camera picture is never sent or saved anywhere.",
+    "more": "Calibration teaches Blinker the signals; Settings change the pace, the sounds and the camera."
   },
   "nav": {
     "label": "Main menu",

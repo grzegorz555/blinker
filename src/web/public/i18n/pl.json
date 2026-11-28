@@ -112,7 +112,26 @@
     "undonePhrase": "Cofnięto zwrot"
   },
   "common": {
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "close": "Zamknij"
+  },
+  "about": {
+    "open": "O Blinkerze",
+    "title": "O Blinkerze",
+    "intro": "Blinker pomaga rozmawiać osobie, która porozumiewa się mrugnięciami i ruchami głowy. Zastępuje papierową tablicę z literami: kamera patrzy na twarz, Blinker liczy sygnały, wybiera literę i mówi ją na głos.",
+    "howTitle": "Jak to działa",
+    "how": "Najpierw kolumna, potem wiersz. Mrugnięcia i spojrzenia na rękę dodają się do liczby, a pauza ją zatwierdza. Z wybranych liter powstaje zdanie, które Blinker czyta na głos dopiero na prośbę.",
+    "signalsTitle": "Sygnały",
+    "signal": {
+      "blink": "Mocne mrugnięcie: +1.",
+      "hand": "Spojrzenie na rękę (szybki obrót głowy w lewo i z powrotem): +5.",
+      "nod": "Skinienie: tak; bez liczby to spacja.",
+      "shake": "Kręcenie głową: nie; cofa ostatnią literę.",
+      "right": "Głowa w prawo: przeczytaj zdanie."
+    },
+    "privacyTitle": "Prywatność",
+    "privacy": "Wszystko zostaje na tym urządzeniu. Obraz z kamery nie jest nigdzie wysyłany ani zapisywany.",
+    "more": "Kalibracja uczy Blinkera sygnałów, a w Ustawieniach zmienisz tempo, dźwięki i kamerę."
   },
   "nav": {
     "label": "Menu główne",

@@ -25,7 +25,7 @@ word prediction (spec [016](docs/specs/016-word-prediction/spec.md), paused afte
 
 | Tab | What it is for |
 | --- | --- |
-| Liczenie (Counting) | The main screen: his board, the sentence above it, the camera status and "Pauza" (Pause). His signals: a strong blink = +1, a glance at his hand = +5, a nod = space, a shake = undo, head right = read aloud. |
+| Liczenie (Counting) | The main screen: his board, the sentence above it, the camera status and "Pauza" (Pause); the (i) in the prompt card explains what Blinker is for. His signals: a strong blink = +1, a glance at his hand = +5, a nod = space, a shake = undo, head right = read aloud. |
 | Zdania (Sentences) | Every sentence read aloud, by day; say again, delete; his favorite phrases (spec 019). |
 | Tablice (Boards) | His built-in board or an imported `.json` board, checked on the device. |
 | Kalibracja (Calibration) | A short wizard that learns his signals; only numbers are saved. |

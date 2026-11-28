@@ -21,6 +21,9 @@
     <p id="question" class="question" data-testid="question">
       {{ prompt().key | transloco: prompt().params }}
     </p>
+    <!-- The (i): what Blinker is for, in a dialog; in the card, because the top bar is full on a phone (the author,
+         2026-11-28). -->
+    <app-about-button />
     @if (state().parts.length) {
       <p class="tally-row" data-testid="tally">
         <span class="sr-only">{{ 'counting.page.tallyText' | transloco: tallyParams() }}</span>
