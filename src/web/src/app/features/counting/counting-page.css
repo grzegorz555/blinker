@@ -60,6 +60,14 @@
 }
 
 /* The prompt is small: he listens to it; the text is for his helpers (spec 008, R4). */
+/* The (i) sits at the end of the card (about-blinker.ts); the texts keep clear of it. */
+.count-question {
+  position: relative;
+}
+.count-question > :not(app-about-button) {
+  margin-inline-end: 2.5rem;
+}
+
 .question {
   font-size: 1.125rem;
   line-height: 1.5rem;

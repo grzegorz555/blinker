@@ -22,6 +22,7 @@ import { SignalCue } from '../../core/sound/cue';
 import { CameraInput } from '../../core/vision/camera-input.service';
 import { FACE_WORKER, FaceTrackerService } from '../../core/vision/face-tracker.service';
 import { createFaceWorker } from '../../core/vision/face-worker';
+import { AboutButton } from './about-blinker';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 import { TopBar } from '../../shell/top-bar';
 import { BoardView, type CellPick } from './board-view';
@@ -36,7 +37,7 @@ import { SignalPanel } from './signal-panel';
  */
 @Component({
   selector: 'app-counting-page',
-  imports: [BoardView, CdkPortal, CountingBar, SignalPanel, TranslocoPipe],
+  imports: [AboutButton, BoardView, CdkPortal, CountingBar, SignalPanel, TranslocoPipe],
   // Spec 012: the camera lives with this screen: it starts when Liczenie (Counting) opens and stops when it closes.
   providers: [
     FaceTrackerService,
