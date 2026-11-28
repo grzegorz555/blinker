@@ -3,7 +3,7 @@ type: Learning
 title: Content that scrolls under a sticky bar counts as covered; let only main scroll
 description: axe target-size (SC 2.5.8) reports a control under a sticky navigation bar as obscured; an app shell exactly the viewport high, with main as the only scroll area, avoids it for good.
 tags: [accessibility, layout, testing]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-14

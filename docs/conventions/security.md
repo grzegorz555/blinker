@@ -3,7 +3,7 @@ type: Convention
 title: Security and privacy conventions
 description: Security baseline for a static, auth-less PWA that processes a face camera feed on the device; headers, untrusted input, privacy of a third person's health data, supply chain.
 tags: [convention, security, privacy]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

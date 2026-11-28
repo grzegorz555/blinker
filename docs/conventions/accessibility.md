@@ -3,7 +3,7 @@ type: Convention
 title: Accessibility conventions (WCAG 2.2 AA)
 description: WCAG 2.2 AA rules for the caregiver UI plus AAC-specific rules for the person communicating with the app.
 tags: [convention, accessibility, wcag]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

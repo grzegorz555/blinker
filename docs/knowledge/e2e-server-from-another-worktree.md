@@ -3,7 +3,7 @@ type: Learning
 title: With reuseExistingServer, e2e tests may run against another worktree's build
 description: Playwright reuses whatever answers on the e2e port; an e2e server left over from another worktree served an older build, and the new tests failed for no visible reason. Locally the server is now reused only on request.
 tags: [testing, playwright, worktrees]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-15

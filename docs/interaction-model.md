@@ -3,7 +3,7 @@ type: Interaction Model
 title: Signals, input modes and actions
 description: Which face signals Blinker recognizes, the two input modes (scanning and counting) and the default mapping of signals to actions.
 tags: [product, interaction, signals]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

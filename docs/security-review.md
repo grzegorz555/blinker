@@ -3,7 +3,7 @@ type: Review
 title: Security pass before the first real use (ASVS 5.0 level 1, chapter level)
 description: What was checked in the code against the ASVS chapters named in the security conventions, what passed, what was not checked, and the open findings to decide with the author.
 tags: [security, privacy, review]
-status: draft
+status: stable
 generated:
   by: agent:claude-fable-5-2
   at: 2026-11-16
