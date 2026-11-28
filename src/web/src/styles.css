@@ -32,3 +32,9 @@
   position: relative;
   overflow: hidden;
 }
+
+/* Every switch: Material leaves 4 px between the switch and its label, which reads as cramped (the author,
+   2026-11-28); 12 px keeps the label clearly apart and still tied to its switch. */
+.mat-mdc-slide-toggle .mdc-label {
+  padding-inline-start: 0.75rem;
+}

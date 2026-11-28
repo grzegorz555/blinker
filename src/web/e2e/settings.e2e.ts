@@ -74,6 +74,22 @@ test.describe('Ustawienia (Settings)', () => {
     expect(await gapAbove()).toBeGreaterThanOrEqual(8);
   });
 
+  test('every switch keeps 12 px between itself and its label (the author, 2026-11-28)', async ({
+    page,
+  }) => {
+    await page.goto('/settings');
+    await expect(page.getByTestId('toggle-keyboard')).toBeVisible();
+    const gaps = await page.locator('.mat-mdc-slide-toggle').evaluateAll((toggles) =>
+      toggles.map((el) => {
+        const knob = el.querySelector('button')!.getBoundingClientRect();
+        const text = el.querySelector('label > *')!.getBoundingClientRect();
+        return Math.round(text.left - knob.right);
+      }),
+    );
+    expect(gaps.length).toBeGreaterThan(3);
+    for (const gap of gaps) expect(gap).toBeGreaterThanOrEqual(12);
+  });
+
   test('switches survive a reload and change Liczenie (Counting)', async ({ page }) => {
     await toggle(page, /Przyciski sygnałów/).click();
     await toggle(page, /Podpowiedzi w Liczeniu/).click();
