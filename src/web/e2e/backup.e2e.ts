@@ -105,7 +105,7 @@ test.describe('Kopia w pliku (Backup file)', () => {
     expect(Object.keys(file.data).sort()).toEqual(['activeBoard', 'boards', 'settings']);
     expect(file.data.settings.askAfterMs).toBe(2500);
     expect(file.data.history).toBeUndefined();
-    await expect(toast(page)).toContainText('Jest w nim jego kalibracja');
+    await expect(toast(page)).toContainText('Jest w nim kalibracja');
 
     await deleteAll(page);
     await expect(pauseField(page)).toHaveValue('1200');
@@ -144,7 +144,7 @@ test.describe('Kopia w pliku (Backup file)', () => {
     await page.getByRole('checkbox', { name: 'Dołącz historię zdań' }).check();
     const saved = await save(page);
     expect(JSON.parse(saved.text).data.history).toHaveLength(1);
-    await expect(toast(page)).toContainText('jego kalibracja i jego zdania');
+    await expect(toast(page)).toContainText('kalibracja i zdania');
 
     await deleteAll(page);
     const dialog = await choose(page, saved.name, saved.text);

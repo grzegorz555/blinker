@@ -122,7 +122,7 @@ describe('CalibrationPage (spec 011, R4)', () => {
     // signed angles and verdict (then the step is skipped).
     await feed(record(1500, { yaw: (t) => (t >= 200 && t < 700 ? -50 : 0) }), 7000);
     expect(text('hand-moves')).toContain('turn -50°');
-    expect(text('hand-moves')).toContain('counted as a look at his hand');
+    expect(text('hand-moves')).toContain('counted as a look at the hand');
     for (let i = 0; i < 4; i++) await click('Skip this step');
     expect(text('results')).toContain('Detected 3 of 3');
     expect(text('results')).toContain('Skipped');
@@ -146,7 +146,7 @@ describe('CalibrationPage (spec 011, R4)', () => {
     await click('Next');
     await click('Next');
     expect(heading()).toBe('Hand (+5)');
-    expect(text('instruction')).toContain('turn his head quickly to his left hand');
+    expect(text('instruction')).toContain('a quick turn of the head to the left hand');
     expect(listen).toHaveBeenLastCalledWith(
       'Look quickly at your left hand and turn your head back to the screen. Twice.',
       'en',
@@ -164,13 +164,13 @@ describe('CalibrationPage (spec 011, R4)', () => {
     const moves = text('hand-moves')!;
     expect(moves).toContain('turn -65°');
     expect(moves).toContain('turn -44°');
-    expect(moves.match(/counted as a look at his hand/g)).toHaveLength(2);
+    expect(moves.match(/counted as a look at the hand/g)).toHaveLength(2);
     expect(moves.indexOf('-65')).toBeLessThan(moves.indexOf('-44'));
     for (let i = 0; i < 4; i++) await click('Next');
     expect(text('results')).toContain('Detected 2 of 2');
     expect(text('hand-profile')).toContain('turn sign -1');
     expect(text('hand-profile')).toContain('tilt ');
-    expect(text('hand-profile')).toMatch(/turns 3\d(\.\d)?° to his left/);
+    expect(text('hand-profile')).toMatch(/turns 3\d(\.\d)?° to the person's left/);
   });
 
   it('without a face nothing is learnt and saving is off', async () => {

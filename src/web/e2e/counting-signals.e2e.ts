@@ -6,7 +6,7 @@ import { fakeSpeech, spoken } from './support/speech';
 test.use({ locale: 'pl-PL' });
 
 const signal = (page: Page, name: string) =>
-  page.getByRole('region', { name: 'Jego sygnały' }).getByRole('button', { name });
+  page.getByRole('region', { name: 'Sygnały', exact: true }).getByRole('button', { name });
 const question = (page: Page) => page.getByTestId('question');
 const sentence = (page: Page) => page.getByTestId('sentence');
 
@@ -32,7 +32,7 @@ test.describe('Liczenie (Counting) with the signal buttons', () => {
   test('five signal buttons whose names contain their visible labels (SC 2.5.3)', async ({
     page,
   }) => {
-    const panel = page.getByRole('region', { name: 'Jego sygnały' });
+    const panel = page.getByRole('region', { name: 'Sygnały', exact: true });
     await expect(panel.getByRole('button')).toHaveCount(5);
     for (const name of [
       'Mrugnięcie +1',
