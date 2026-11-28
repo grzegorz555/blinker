@@ -79,7 +79,7 @@ describe('DiagnosticsPage (spec 010, R4)', () => {
     expect(text('head')).toContain('12°');
     expect(text('head')).toContain('-4°');
     // Also from his neutral (spec 015, R10); the defaults have neutral 0.
-    expect(text('head')).toContain('(12° from his neutral)');
+    expect(text('head')).toContain('(12° from neutral)');
   });
 
   it('runs the detector on the frames and lists his signals, newest first (spec 011, R3)', async () => {
@@ -98,7 +98,7 @@ describe('DiagnosticsPage (spec 010, R4)', () => {
     const items = [...root.querySelectorAll('[data-testid="signals"] li')].map((li) =>
       li.textContent?.split(/\s\d/)[0].trim(),
     );
-    expect(items).toEqual(['Look at his hand (+5)', 'Strong blink (+1)']);
+    expect(items).toEqual(['Look at the hand (+5)', 'Strong blink (+1)']);
   });
 
   it('says why the last closure of his eyes was or was not a blink, with the thresholds', async () => {
@@ -135,7 +135,9 @@ describe('DiagnosticsPage (spec 010, R4)', () => {
   it('says why the last movement of the head was or was not a look at his hand, with the hand rule', async () => {
     const { fixture, tracker, text, button } = await render();
     expect(text('last-move')).toBe('None yet.');
-    expect(text('hand-profile')).toContain('turns 25° to his left (turn sign -1, tilt 0°)');
+    expect(text('hand-profile')).toContain(
+      "turns 25° to the person's left (turn sign -1, tilt 0°)",
+    );
     const yaw = (t: number) => (t >= 200 && t < 700 ? -50 : 0);
     const pitch = (t: number) => (t >= 200 && t < 700 ? 9 : 0);
     for (const frame of record(1500, { yaw, pitch })) {
@@ -143,7 +145,7 @@ describe('DiagnosticsPage (spec 010, R4)', () => {
       await fixture.whenStable();
     }
     expect(text('last-move')).toContain('turn -50°, tilt 9°');
-    expect(text('last-move')).toContain('counted as a look at his hand');
+    expect(text('last-move')).toContain('counted as a look at the hand');
     // "Kopiuj wyniki" (Copy the results) carries the movements with signed angles.
     const writeText = vi.fn(async () => undefined);
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });

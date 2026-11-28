@@ -96,7 +96,7 @@ test.describe('Ustawienia (Settings)', () => {
     await page.reload();
     await expect(toggle(page, /Przyciski sygnałów/)).toHaveAttribute('aria-checked', 'false');
     await page.getByRole('link', { name: 'Liczenie' }).click();
-    await expect(page.getByRole('region', { name: 'Jego sygnały' })).toHaveCount(0);
+    await expect(page.getByRole('region', { name: 'Sygnały', exact: true })).toHaveCount(0);
     await expect(page.getByTestId('hint')).toHaveCount(0);
   });
 

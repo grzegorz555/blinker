@@ -82,7 +82,7 @@ describe('SettingsPage, "Kopia w pliku" (Backup file) (spec 017)', () => {
 
   it('shows the text, the history checkbox (off) and two labelled buttons in "Data on this device"', async () => {
     const { root, $ } = await render();
-    expect(root.textContent).toContain('A backup file moves his calibration');
+    expect(root.textContent).toContain('A backup file moves the calibration');
     const checkbox = $('backup-history').querySelector<HTMLInputElement>('input')!;
     expect(checkbox.checked).toBe(false);
     expect($('backup-history').textContent).toContain('Include the sentence history');

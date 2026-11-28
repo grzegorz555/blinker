@@ -7,7 +7,7 @@ import { fakeSpeech, spoken } from './support/speech';
 test.use({ locale: 'pl-PL' });
 
 const signal = (page: Page, name: string) =>
-  page.getByRole('region', { name: 'Jego sygnały' }).getByRole('button', { name });
+  page.getByRole('region', { name: 'Sygnały', exact: true }).getByRole('button', { name });
 const cell = (page: Page, name: string) =>
   page.getByRole('table').getByRole('button', { name, exact: true });
 const question = (page: Page) => page.getByTestId('question');

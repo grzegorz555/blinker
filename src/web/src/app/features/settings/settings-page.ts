@@ -210,7 +210,7 @@ export class SettingsPage {
     return { key: `settings.backup.error.${error.code}`, params: { part } };
   }
 
-  /** "ustawienia, tablice: 2, jego kalibracja, zdania: 14" (the settings, boards: 2, ...) for the dialog (R6). */
+  /** "ustawienia, tablice: 2, kalibracja, zdania: 14" (the settings, boards: 2, ...) for the dialog (R6). */
   private describe(backup: Backup): string {
     const t = (key: string, params?: Record<string, number>) =>
       this.transloco.translate(`settings.backup.contents.${key}`, params);

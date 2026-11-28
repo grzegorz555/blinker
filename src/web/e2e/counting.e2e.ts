@@ -324,7 +324,7 @@ test.describe('Liczenie (Counting) with the camera', () => {
     // The signal buttons keep working with the camera off.
     await cell(page, 'W').click();
     await page
-      .getByRole('region', { name: 'Jego sygnały' })
+      .getByRole('region', { name: 'Sygnały', exact: true })
       .getByRole('button', { name: 'Kręcenie głową: nie' })
       .click();
     await expect(sentence(page)).toHaveText('');
@@ -406,7 +406,9 @@ test.describe('Liczenie (Counting): the chime before the row', () => {
   const tones = (page: Page) =>
     page.evaluate(() => (window as unknown as { __tones: number[] }).__tones);
   const blink = (page: Page) =>
-    page.getByRole('region', { name: 'Jego sygnały' }).getByRole('button', { name: /Mrugnięcie/ });
+    page
+      .getByRole('region', { name: 'Sygnały', exact: true })
+      .getByRole('button', { name: /Mrugnięcie/ });
 
   test('on by default: the pause takes the column, then C-E-G plays once', async ({ page }) => {
     await recordTones(page, { camera: false });

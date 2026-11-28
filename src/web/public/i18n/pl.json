@@ -72,7 +72,7 @@
       "phrase": "Zwrot:"
     },
     "signals": {
-      "title": "Jego sygnały",
+      "title": "Sygnały",
       "blink": "Mrugnięcie",
       "blinkShort": "+1",
       "hand": "Ręka",
@@ -144,7 +144,7 @@
     },
     "phrases": {
       "title": "Ulubione zwroty",
-      "intro": "Jego częste zwroty, najwyżej {{count}}. Gdy litery od początku zdania pasują do jednego z nich, Blinker pyta o niego na głos, a skinienie go bierze.",
+      "intro": "Częste zwroty, najwyżej {{count}}. Gdy litery od początku zdania pasują do jednego z nich, Blinker pyta o ten zwrot na głos, a skinienie go bierze.",
       "on": "Podpowiadanie jest włączone.",
       "off": "Podpowiadanie jest wyłączone: włącz je w Ustawieniach.",
       "empty": "Lista jest pusta. Wpisz zwrot albo dodaj zdanie z historii gwiazdką.",
@@ -170,7 +170,7 @@
     }
   },
   "boards": {
-    "intro": "Aktywna jest jego tablica.",
+    "intro": "Aktywna jest wbudowana tablica.",
     "active": "Aktywna tablica",
     "size": "{{columns}} kolumn × {{rows}} wierszy",
     "builtInSize": "Wbudowana · {{columns}} kolumn × {{rows}} wierszy",
@@ -183,9 +183,9 @@
     "delete": "Usuń",
     "deleteNamed": "Usuń tablicę {{name}}",
     "deleteTitle": "Usunąć tablicę „{{name}}”?",
-    "deleteMessage": "Tablica zostanie usunięta z tego urządzenia. Jego tablica zostaje.",
+    "deleteMessage": "Tablica zostanie usunięta z tego urządzenia. Wbudowana tablica zostaje.",
     "problem": {
-      "corrupted": "Nie udało się odczytać zapisanych tablic; dostępna jest tylko jego tablica. Zaimportuj pliki ponownie.",
+      "corrupted": "Nie udało się odczytać zapisanych tablic; dostępna jest tylko wbudowana tablica. Zaimportuj pliki ponownie.",
       "unavailable": "Ta przeglądarka nie pozwala Blinkerowi zapisywać na urządzeniu, więc zaimportowane tablice działają tylko do zamknięcia strony."
     },
     "errors": {
@@ -209,11 +209,11 @@
       "row-length": "Wiersz musi mieć po jednym polu na każdą kolumnę.",
       "unknown-cell-type": "Typ pola musi być char, word albo action.",
       "unknown-action": "Nieznana akcja; użyj space, delete, speak, clear albo undo.",
-      "reserved-id": "Ten identyfikator należy do jego wbudowanej tablicy; nadaj tablicy inny."
+      "reserved-id": "Ten identyfikator należy do wbudowanej tablicy; nadaj tablicy inny."
     },
     "example": {
       "title": "Przykładowy plik",
-      "help": "Kolumny i wiersze to etykiety, które on liczy; cells[wiersz][kolumna] to litera (char), słowo (word) albo akcja (action: space, delete, speak, clear, undo); null to puste pole. Pobierz go, zmień i zaimportuj.",
+      "help": "Kolumny i wiersze to etykiety do liczenia; cells[wiersz][kolumna] to litera (char), słowo (word) albo akcja (action: space, delete, speak, clear, undo); null to puste pole. Pobierz go, zmień i zaimportuj.",
       "download": "Pobierz przykład"
     },
     "importedHint": "Wybierz ją powyżej, żeby jej używać."
@@ -223,10 +223,10 @@
     "about": "O aplikacji",
     "data": {
       "title": "Dane na tym urządzeniu",
-      "help": "Blinker trzyma na tym urządzeniu: ustawienia, zaimportowane tablice, jego kalibrację, przeczytane zdania, ulubione zwroty i język. Zgodę na kamerę cofa się w ustawieniach witryny w przeglądarce, a sama aplikacja zostaje zainstalowana.",
+      "help": "Blinker trzyma na tym urządzeniu: ustawienia, zaimportowane tablice, kalibrację, przeczytane zdania, ulubione zwroty i język. Zgodę na kamerę cofa się w ustawieniach witryny w przeglądarce, a sama aplikacja zostaje zainstalowana.",
       "delete": "Usuń wszystkie dane",
       "confirmTitle": "Usunąć wszystkie dane z tego urządzenia?",
-      "confirmMessage": "Ustawienia, zaimportowane tablice, jego kalibracja, przeczytane zdania, ulubione zwroty i język zostaną usunięte. Tego nie da się cofnąć. Jego wbudowana tablica zostaje.",
+      "confirmMessage": "Ustawienia, zaimportowane tablice, kalibracja, przeczytane zdania, ulubione zwroty i język zostaną usunięte. Tego nie da się cofnąć. Wbudowana tablica zostaje.",
       "confirmAction": "Usuń",
       "failed": "Nie udało się usunąć danych z pamięci przeglądarki. Wyczyść dane witryny Blinker w ustawieniach przeglądarki."
     },
@@ -245,9 +245,9 @@
       "rowCue": "Dźwięk: teraz wiersz",
       "rowCueHint": "Krótka melodyjka, gdy kolumna jest przyjęta: można podawać wiersz.",
       "speakPrompts": "Mów pytania i komunikaty",
-      "speakPromptsHint": "Wyłączone: Blinker mówi tylko wybraną literę i całe zdanie, gdy on o to poprosi.",
+      "speakPromptsHint": "Wyłączone: Blinker mówi tylko wybraną literę i całe zdanie, gdy padnie prośba o przeczytanie.",
       "signalButtons": "Przyciski sygnałów",
-      "signalButtonsHint": "Przyciski jego sygnałów pod tablicą: dla opiekuna, przełącznika albo dotyku, obok kamery lub zamiast niej.",
+      "signalButtonsHint": "Przyciski sygnałów pod tablicą: dla opiekuna, przełącznika albo dotyku, obok kamery lub zamiast niej.",
       "keyboard": "Skróty klawiszowe",
       "keyboardHint": "Spacja = mrugnięcie, H = ręka, N = skinienie, S = kręcenie głową, R = koniec, P = pauza.",
       "hints": "Podpowiedzi w Liczeniu",
@@ -278,18 +278,18 @@
     "camera": {
       "title": "Kamera",
       "camera": "Sterowanie kamerą w Liczeniu",
-      "cameraHint": "Jego mrugnięcia, spojrzenie na rękę i ruchy głowy działają jak przyciski sygnałów. Obraz zostaje na urządzeniu.",
+      "cameraHint": "Mrugnięcia, spojrzenie na rękę i ruchy głowy działają jak przyciski sygnałów. Obraz zostaje na urządzeniu.",
       "cameraPreview": "Podgląd kamery w Liczeniu",
       "cameraPreviewHint": "Mały podgląd obok polecenia; bez niego tablica jest większa.",
       "signalSound": "Dźwięk przy sygnale",
-      "signalSoundHint": "Krótki dźwięk, gdy Blinker rozpozna jego sygnał z kamery.",
+      "signalSoundHint": "Krótki dźwięk, gdy Blinker rozpozna sygnał z kamery.",
       "facing": "Która kamera",
-      "facingUser": "Przednia (telefon przed nim)",
+      "facingUser": "Przednia (telefon na wprost twarzy)",
       "facingEnvironment": "Tylna (opiekun trzyma telefon)"
     },
     "backup": {
       "title": "Kopia w pliku",
-      "help": "Kopia w pliku przenosi jego kalibrację, ustawienia i tablice na inny telefon albo przeglądarkę. Zapisz ją po każdej kalibracji.",
+      "help": "Kopia w pliku przenosi kalibrację, ustawienia i tablice na inny telefon albo przeglądarkę. Zapisz ją po każdej kalibracji.",
       "includeHistory": "Dołącz historię zdań",
       "save": "Zapisz kopię",
       "restore": "Wczytaj kopię",
@@ -302,7 +302,7 @@
       "contents": {
         "settings": "ustawienia",
         "boards": "tablice: {{n}}",
-        "profile": "jego kalibracja",
+        "profile": "kalibracja",
         "noProfile": "bez kalibracji",
         "language": "język",
         "history": "zdania: {{n}}",
@@ -331,7 +331,7 @@
         "unknown-field": "Plik zawiera pola, których kopia Blinkera nie ma. Nic nie zostało zmienione.",
         "invalid": "{{part}} w pliku: dane są nieprawidłowe. Nic nie zostało zmienione.",
         "too-many-boards": "W pliku jest więcej niż 50 tablic.",
-        "reserved-id": "W pliku jest jego wbudowana tablica; tej tablicy nie wczytuje się z pliku.",
+        "reserved-id": "W pliku jest wbudowana tablica; tej tablicy nie wczytuje się z pliku.",
         "duplicate-board": "W pliku ta sama tablica występuje dwa razy.",
         "missing-board": "Wybranej tablicy nie ma w pliku."
       }
@@ -377,14 +377,14 @@
     "batteryUnknown": "przeglądarka nie podaje",
     "eyes": "Oczy (0–1)",
     "shape": {
-      "eyeBlinkLeft": "Mrugnięcie, jego lewe oko",
-      "eyeBlinkRight": "Mrugnięcie, jego prawe oko",
-      "eyeSquintLeft": "Zaciśnięcie powiek, jego lewe oko",
-      "eyeSquintRight": "Zaciśnięcie powiek, jego prawe oko",
-      "cheekSquintLeft": "Policzek uniesiony, jego lewy",
-      "cheekSquintRight": "Policzek uniesiony, jego prawy",
-      "browDownLeft": "Brew ściągnięta, jego lewa",
-      "browDownRight": "Brew ściągnięta, jego prawa",
+      "eyeBlinkLeft": "Mrugnięcie, lewe oko osoby",
+      "eyeBlinkRight": "Mrugnięcie, prawe oko osoby",
+      "eyeSquintLeft": "Zaciśnięcie powiek, lewe oko osoby",
+      "eyeSquintRight": "Zaciśnięcie powiek, prawe oko osoby",
+      "cheekSquintLeft": "Policzek uniesiony, lewy policzek osoby",
+      "cheekSquintRight": "Policzek uniesiony, prawy policzek osoby",
+      "browDownLeft": "Brew ściągnięta, lewa brew osoby",
+      "browDownRight": "Brew ściągnięta, prawa brew osoby",
       "eyeLookDownLeft": "Patrzy w dół, lewe oko",
       "eyeLookDownRight": "Patrzy w dół, prawe oko",
       "eyeLookInLeft": "Lewe oko do nosa",
@@ -396,13 +396,13 @@
     "yaw": "Obrót (w lewo / w prawo)",
     "pitch": "Skinienie (w górę / w dół)",
     "roll": "Przechylenie",
-    "fromNeutral": "{{value}}° od jego neutralu",
+    "fromNeutral": "{{value}}° od pozycji neutralnej",
     "blocked": "Zablokowano wysyłkę do: {{origins}}",
     "copy": "Kopiuj wyniki",
     "signals": {
       "title": "Wykryte sygnały",
-      "calibrated": "Według jego kalibracji.",
-      "defaults": "Według ustawień domyślnych: skalibruj, żeby lepiej rozpoznawać jego sygnały.",
+      "calibrated": "Według kalibracji.",
+      "defaults": "Według ustawień domyślnych: skalibruj, żeby lepiej rozpoznawać sygnały.",
       "none": "Jeszcze żadnego."
     },
     "signal": {
@@ -439,16 +439,16 @@
         "small": "w stronę ręki, za mały",
         "slow": "za wolny (trzymany dłużej niż okno)",
         "shake": "kręcenie głową (druga strona zaraz potem)",
-        "otherSide": "nie w stronę jego ręki",
+        "otherSide": "nie w stronę ręki",
         "tooSoon": "spojrzenie na rękę, za szybko po poprzednim sygnale (niezaliczone)"
       },
-      "profile": "Spojrzenie na rękę się liczy, gdy głowa obróci się o {{amplitude}}° w jego lewo (znak obrotu {{direction}}, skłon {{pitch}}°) i wróci w ciągu {{windowMs}} ms."
+      "profile": "Spojrzenie na rękę się liczy, gdy głowa obróci się o {{amplitude}}° w lewo osoby (znak obrotu {{direction}}, skłon {{pitch}}°) i wróci w ciągu {{windowMs}} ms."
     }
   },
   "calibration": {
     "stepOf": "Krok {{n}} z {{total}}",
     "intro": {
-      "what": "Blinker pozna jego sygnały: mocne mrugnięcie, spojrzenie na rękę, skinienie, kręcenie głową i głowę w prawo. To kilka krótkich kroków, razem około 2 minut. Żaden krok nie ma limitu czasu.",
+      "what": "Blinker poznaje sygnały: mocne mrugnięcie, spojrzenie na rękę, skinienie, kręcenie głową i głowę w prawo. To kilka krótkich kroków, razem około 2 minut. Żaden krok nie ma limitu czasu.",
       "setup": "Ustaw telefon tak jak do rozmowy: na statywie, na wprost twarzy, w zwykłym świetle."
     },
     "camera": {
@@ -466,32 +466,32 @@
       },
       "neutral": {
         "title": "Spokojnie, na wprost",
-        "do": "Poproś, żeby przez około 10 sekund spokojnie patrzył w ekran i mrugał zwyczajnie. Blinker nauczy się odróżniać zwykłe mrugnięcia od mocnych.",
+        "do": "Poproś o spokojne patrzenie w ekran przez około 10 sekund i zwyczajne mruganie. Blinker nauczy się odróżniać zwykłe mrugnięcia od mocnych.",
         "say": "Patrz spokojnie na ekran i mrugaj zwyczajnie."
       },
       "blink": {
         "title": "Mocne mrugnięcie (+1)",
-        "do": "Poproś go o 3 mocne mrugnięcia (mocniejsze niż zwykłe), w swoim tempie.",
+        "do": "Poproś o 3 mocne mrugnięcia (mocniejsze niż zwykłe), we własnym tempie.",
         "say": "Trzy mocne mrugnięcia."
       },
       "hand": {
         "title": "Ręka (+5)",
-        "do": "Poproś, żeby szybko obrócił głowę w stronę swojej lewej ręki i wrócił głową do ekranu. Dwa razy.",
+        "do": "Poproś o szybki obrót głowy w stronę lewej ręki i powrót do ekranu. Dwa razy.",
         "say": "Spójrz szybko na swoją lewą rękę i wróć głową do ekranu. Dwa razy."
       },
       "nod": {
         "title": "Skinienie (tak)",
-        "do": "Poproś go o skinienie głową, tak jak odpowiada „tak”. Dwa razy.",
+        "do": "Poproś o skinienie głową, takie jak odpowiedź „tak”. Dwa razy.",
         "say": "Skiń głową. Dwa razy."
       },
       "shake": {
         "title": "Kręcenie głową (nie)",
-        "do": "Poproś go o pokręcenie głową, tak jak odpowiada „nie”. Dwa razy.",
+        "do": "Poproś o pokręcenie głową, takie jak odpowiedź „nie”. Dwa razy.",
         "say": "Pokręć głową. Dwa razy."
       },
       "right": {
         "title": "Głowa w prawo (koniec)",
-        "do": "Poproś, żeby obrócił głowę w swoją prawą stronę, chwilę przytrzymał i wrócił. Dwa razy.",
+        "do": "Poproś o obrót głowy w prawo (prawa strona osoby), chwilę przytrzymany, i powrót. Dwa razy.",
         "say": "Obróć głowę w prawo, przytrzymaj i wróć. Dwa razy."
       }
     },
@@ -508,13 +508,13 @@
     "next": "Dalej",
     "restart": "Powtórz od początku",
     "save": "Zapisz kalibrację",
-    "closures": "Jego ostatnie mrugnięcia (od najnowszego), oceniane progami z tej kalibracji:",
+    "closures": "Ostatnie mrugnięcia (od najnowszego), oceniane progami z tej kalibracji:",
     "ordinary": "Zwykłe mrugnięcia: {{n}}. Najlepiej co najmniej 2.",
     "separation": {
-      "noOrdinary": "W kroku „Spokojnie, na wprost” nie było zwykłego mrugnięcia, więc próg mocnego mrugnięcia jest przybliżony i zwykłe mrugnięcie może się liczyć. Powtórz kalibrację: niech w tym kroku mruga zwyczajnie.",
-      "overlap": "Jego mocne i zwykłe mrugnięcia wyglądają dla kamery podobnie, więc liczą się tylko długie mrugnięcia. Powtórz krok mrugnięcia: mocniej zaciśnięte powieki."
+      "noOrdinary": "W kroku „Spokojnie, na wprost” nie było zwykłego mrugnięcia, więc próg mocnego mrugnięcia jest przybliżony i zwykłe mrugnięcie może się liczyć. Powtórz kalibrację ze zwyczajnymi mrugnięciami w tym kroku.",
+      "overlap": "Mocne i zwykłe mrugnięcia wyglądają dla kamery podobnie, więc liczą się tylko długie mrugnięcia. Powtórz krok mrugnięcia: mocniej zaciśnięte powieki."
     },
-    "moves": "Jego ostatnie ruchy głowy (od najnowszego), oceniane progami z tej kalibracji:"
+    "moves": "Ostatnie ruchy głowy (od najnowszego), oceniane progami z tej kalibracji:"
   },
   "toast": {
     "close": "Zamknij powiadomienie",
@@ -529,8 +529,8 @@
     "historyCleared": "Usunięto historię zdań.",
     "historyOff": "Historia zdań wyłączona i usunięta.",
     "historyOn": "Historia zdań włączona.",
-    "backupSaved": "Zapisano plik {{file}}. Jest w nim jego kalibracja; trzymaj go tylko u siebie.",
-    "backupSavedWithHistory": "Zapisano plik {{file}}. Są w nim jego kalibracja i jego zdania; trzymaj go tylko u siebie.",
+    "backupSaved": "Zapisano plik {{file}}. Jest w nim kalibracja; trzymaj go tylko u siebie.",
+    "backupSavedWithHistory": "Zapisano plik {{file}}. Są w nim kalibracja i zdania; trzymaj go tylko u siebie.",
     "backupRestored": "Wczytano kopię z {{date}}.",
     "dataDeleted": "Usunięto wszystkie dane z tego urządzenia.",
     "calibrationSaved": "Zapisano kalibrację. Blinker używa jej od teraz.",
