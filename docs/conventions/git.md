@@ -3,7 +3,7 @@ type: Convention
 title: Git conventions
 description: Branching, commits, worktrees (optional), push policy and local repo setup.
 tags: [convention, git]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10
@@ -75,3 +75,6 @@ generated:
   the line a new spec added, so the two PRs conflicted (#63 and #64).
 - The state of a spec lives in its own files: `status:` in `spec.md` (`draft` while open or paused, `stable`
   when done) and the boxes in `tasks.md`. Its PR changes only those.
+- Any other doc follows the same rule (author, 2026-11-28): `status: stable` once it is in force (a convention,
+  the vision, the user guide, a learning), `draft` only while something in it is still open (a proposed ADR, a paused
+  spec, the first-session checklist, the backlog). A new doc that is merged in force is merged as `stable`.

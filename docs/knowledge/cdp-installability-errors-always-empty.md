@@ -3,7 +3,7 @@ type: Learning
 title: Page.getInstallabilityErrors returns an empty list even for a missing manifest; use Page.getAppManifest
 description: When automating a PWA installability check in Playwright over the DevTools Protocol.
 tags: [testing, pwa, playwright]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-11

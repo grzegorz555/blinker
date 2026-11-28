@@ -3,7 +3,7 @@ type: Learning
 title: A live role on a list element removes the list; put it on a wrapper
 description: role="log" on an <ol> replaces the list role, so its <li> items have no list parent and axe reports "listitem". Wrap the list in a <div role="log"> instead.
 tags: [accessibility, aria]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-15

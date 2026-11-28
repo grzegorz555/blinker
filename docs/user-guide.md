@@ -3,7 +3,7 @@ type: Guide
 title: Blinker user guide
 description: How to use Blinker day to day, for the friend's caregivers and the author; what each tab does, his signals, the first setup and what to do when something goes wrong.
 tags: [guide, product]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-21

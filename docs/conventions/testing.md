@@ -3,7 +3,7 @@ type: Convention
 title: Testing conventions
 description: Every task ships with Vitest unit tests; Playwright + axe e2e tests are added and run in batches, by hand; how to test camera-driven features without a camera.
 tags: [convention, testing]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

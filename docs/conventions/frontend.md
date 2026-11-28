@@ -3,7 +3,7 @@ type: Convention
 title: Frontend conventions (Angular 22)
 description: Angular, Tailwind, Transloco and mobile-first rules for src/web; adapted from WordWise.
 tags: [convention, frontend, angular]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

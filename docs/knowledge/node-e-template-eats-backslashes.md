@@ -3,7 +3,7 @@ type: Learning
 title: Regexes written through `node -e` template strings lose their backslashes
 description: When an agent edits files with `node -e` and the new text contains backslashes (regexes, Windows paths).
 tags: [tooling, ai-workflow]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-11

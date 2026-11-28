@@ -3,7 +3,7 @@ type: Architecture
 title: Blinker architecture
 description: Modules, data flow from camera to speech, storage, and how the PWA is deployed.
 tags: [engineering, architecture]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

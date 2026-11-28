@@ -3,7 +3,7 @@ type: Vision
 title: Blinker vision
 description: Who Blinker is for, the problem it solves, goals and non-goals.
 tags: [product]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

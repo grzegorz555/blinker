@@ -3,7 +3,7 @@ type: Board Format
 title: Letter board JSON format, version 1
 description: The swappable board file (spec 006) - its shape, the rules the validator enforces on imported files, his board as the default, and a JSON Schema that documents the format for people.
 tags: [product, boards, format]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-13

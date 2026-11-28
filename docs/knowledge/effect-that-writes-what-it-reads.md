@@ -3,7 +3,7 @@ type: Learning
 title: An Angular effect that writes a signal it reads runs forever; wrap the write in untracked
 description: In spec 011 the calibration page appended each camera frame to a recordings signal inside an effect that also read it, so every write scheduled the effect again and the unit test hung. Read and write such state with untracked.
 tags: [angular, signals, testing]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-15

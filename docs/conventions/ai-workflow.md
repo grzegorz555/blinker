@@ -3,7 +3,7 @@ type: Convention
 title: AI workflow (Compound Engineering with human gates)
 description: How the AI plans, writes, reviews and compounds knowledge in staged loops under the author's supervision; skills, agents, summaries.
 tags: [convention, ai, process]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-10

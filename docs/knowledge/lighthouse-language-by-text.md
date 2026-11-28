@@ -3,7 +3,7 @@ type: Learning
 title: Check the Lighthouse report language by the recorded page text, not by one element
 description: Lighthouse records different DOM nodes on every page; a guard that looks for one marker element breaks when the layout changes, so match the node labels against the translation files.
 tags: [testing, ci, i18n]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-11-14
