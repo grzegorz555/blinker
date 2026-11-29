@@ -1,62 +1,18 @@
-<!-- "Pauza" (Pause) in the top app bar (spec 007, R2, R4): a toggle, its state in aria-pressed and in the label. -->
+<!-- The top app bar actions of this screen (counting-bar.ts), shown by the shell through a portal. -->
 <ng-template cdkPortal>
-  @if (cameraOn()) {
-    <app-camera-chip
-      [statusKey]="cameraStatusKey()"
-      [problem]="cameraProblem()"
-      [attr.data-detail]="cameraErrorDetail()"
-      [preview]="cameraPreview()"
-      [mirrored]="cameraMirrored()"
-      (ready)="startCamera($event)"
-    />
-    <!-- Spec 014, R10: "Kamera" (Camera) is a toggle like "Pauza" (Pause): a constant label, the state in aria-pressed. -->
-    <button
-      matButton="tonal"
-      type="button"
-      class="pause-btn camera-btn"
-      data-testid="camera-toggle"
-      [attr.aria-pressed]="!cameraOff()"
-      (click)="toggleCamera()"
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M3 7h3l2-3h8l2 3h3v13H3z" />
-        <circle cx="12" cy="13" r="4" />
-      </svg>
-      {{ 'counting.camera.toggle' | transloco }}
-    </button>
-  }
-  <button
-    matButton="tonal"
-    type="button"
-    class="pause-btn"
-    [attr.aria-pressed]="paused()"
-    (click)="send('PAUSE')"
-  >
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    >
-      @if (paused()) {
-        <svg:path d="M7 5v14l11-7z" />
-      } @else {
-        <svg:path d="M8 5v14M16 5v14" />
-      }
-    </svg>
-    {{ (paused() ? 'counting.page.resume' : 'counting.page.pause') | transloco }}
-  </button>
+  <app-counting-bar
+    [cameraOn]="cameraOn()"
+    [cameraOff]="cameraOff()"
+    [statusKey]="cameraStatusKey()"
+    [problem]="cameraProblem()"
+    [detail]="cameraErrorDetail()"
+    [preview]="cameraPreview()"
+    [mirrored]="cameraMirrored()"
+    [paused]="paused()"
+    (ready)="startCamera($event)"
+    (toggleCamera)="toggleCamera()"
+    (togglePause)="send('PAUSE')"
+  />
 </ng-template>
 
 <div class="count" [class.with-signals]="showSignals()" [attr.data-state]="state().name">

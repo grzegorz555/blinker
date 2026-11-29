@@ -10,7 +10,6 @@ import {
   type OnDestroy,
   viewChild,
 } from '@angular/core';
-import { MatButton } from '@angular/material/button';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CountingService } from '../../core/counting/counting.service';
 import { total, type TouchTarget } from '../../core/counting/counting';
@@ -26,7 +25,7 @@ import { createFaceWorker } from '../../core/vision/face-worker';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 import { TopBar } from '../../shell/top-bar';
 import { BoardView, type CellPick } from './board-view';
-import { CameraChip } from './camera-chip';
+import { CountingBar } from './counting-bar';
 import { SignalPanel } from './signal-panel';
 
 /**
@@ -37,7 +36,7 @@ import { SignalPanel } from './signal-panel';
  */
 @Component({
   selector: 'app-counting-page',
-  imports: [BoardView, CameraChip, CdkPortal, MatButton, SignalPanel, TranslocoPipe],
+  imports: [BoardView, CdkPortal, CountingBar, SignalPanel, TranslocoPipe],
   // Spec 012: the camera lives with this screen: it starts when Liczenie (Counting) opens and stops when it closes.
   providers: [
     FaceTrackerService,
