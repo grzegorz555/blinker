@@ -13,7 +13,7 @@ describe('App shell (spec 007, R2)', () => {
       imports: [App, translocoTesting()],
       providers: [
         provideRouter([
-          { path: '', component: Page, data: { heading: 'nav.counting', fit: true } },
+          { path: '', component: Page, data: { heading: 'nav.counting', fit: true, about: true } },
           { path: 'settings', component: Page, data: { heading: 'nav.settings' } },
         ]),
       ],
@@ -40,6 +40,14 @@ describe('App shell (spec 007, R2)', () => {
       'Counting',
     ]);
     expect(root.querySelector('.shell')?.classList).toContain('shell-fit');
+  });
+
+  it('shows the (i) beside the heading only on a route that asks for it', async () => {
+    const { fixture, root, router } = await render();
+    expect(root.querySelector('.shell-heading [data-testid="about-open"]')).not.toBeNull();
+    await router.navigateByUrl('/settings');
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="about-open"]')).toBeNull();
   });
 
   it('renders the skip link as the first focusable element, pointing at main', async () => {

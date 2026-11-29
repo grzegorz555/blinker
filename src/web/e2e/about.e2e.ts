@@ -1,4 +1,4 @@
-// The (i) in the top bar of Liczenie (Counting): a dialog that says what Blinker is for (the author, 2026-11-28).
+// The (i) beside the title of Liczenie (Counting): a dialog that says what Blinker is for (the author, 2026-11-28).
 import { expect, test } from './support/test';
 import { expectNoA11yViolations } from './support/a11y';
 
@@ -34,24 +34,44 @@ test.describe('O Blinkerze (About Blinker)', () => {
     await expect(open).toBeFocused();
   });
 
-  test('at 360 × 640 the (i) sits inside the question card, clear of the prompt, and nothing overflows', async ({
-    page,
-  }) => {
-    await page.setViewportSize({ width: 360, height: 640 });
-    await page.goto('/');
-    const open = page.getByRole('button', { name: 'O Blinkerze' });
-    await expect(open).toBeVisible();
-    const box = (await open.boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(360);
-    const card = (await page.locator('.count-question').boundingBox())!;
-    expect(box.y).toBeGreaterThanOrEqual(card.y - 1);
-    expect(box.y + box.height).toBeLessThanOrEqual(card.y + card.height + 1);
-    const prompt = (await page.getByTestId('question').boundingBox())!;
-    expect(prompt.x + prompt.width).toBeLessThanOrEqual(box.x);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
-    await open.click();
-    await page.getByRole('dialog').getByRole('button', { name: 'Zamknij' }).click();
-    await expect(page.getByRole('dialog')).toHaveCount(0);
-  });
+  for (const width of [360, 320]) {
+    test(`at ${width} px the (i) sits beside the title, clear of the bar's actions, with the camera on and off`, async ({
+      page,
+    }, testInfo) => {
+      await page.setViewportSize({ width, height: 640 });
+      await page.goto('/');
+      const open = page.getByRole('button', { name: 'O Blinkerze' });
+      await expect(open).toBeVisible();
+      const bar = page.locator('.shell-top');
+
+      const check = async (state: string) => {
+        const box = (await open.boundingBox())!;
+        const title = (await page.getByRole('heading', { level: 1 }).boundingBox())!;
+        expect(box.x, state).toBeGreaterThanOrEqual(title.x + title.width);
+        const actions = (await bar.locator('.shell-heading + div').boundingBox())!;
+        expect(box.x + box.width, state).toBeLessThanOrEqual(actions.x);
+        // No control in the bar is cut or pushed out; no word in the chip breaks ("Kamer a").
+        for (const control of await bar.locator('.pause-btn, app-camera-chip').all()) {
+          const b = (await control.boundingBox())!;
+          expect(b.height, state).toBeLessThanOrEqual(48);
+          expect(b.x + b.width, state).toBeLessThanOrEqual(width);
+          const cut = await control.evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+          expect(cut, `${state}: ${await control.textContent()}`).toBe(false);
+        }
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - innerWidth,
+        );
+        expect(overflow, state).toBeLessThanOrEqual(0);
+        await page.screenshot({
+          path: testInfo.outputPath(`bar-${width}-${state}.png`),
+          clip: { x: 0, y: 0, width, height: 120 },
+        });
+      };
+
+      await check('camera-on');
+      // "Kamera wyłączona" (Camera off) is the chip's longest text.
+      await page.getByTestId('camera-toggle').click();
+      await check('camera-off');
+    });
+  }
 });

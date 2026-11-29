@@ -7,6 +7,7 @@ import { filter, map } from 'rxjs';
 import { BoardsService } from './core/boards/boards.service';
 import { HistoryService } from './core/history/history.service';
 import { SettingsService } from './core/settings/settings.service';
+import { AboutButton } from './shared/about/about-blinker';
 import { AppNav } from './shell/nav';
 import { TopBar } from './shell/top-bar';
 
@@ -16,6 +17,8 @@ export interface ShellData {
   readonly heading: string;
   /** The page must fit the viewport without scrolling (Liczenie (Counting), spec 007 R4). */
   readonly fit?: boolean;
+  /** The (i) beside the heading opens the dialog about Blinker (the main screen, Liczenie (Counting)). */
+  readonly about?: boolean;
 }
 
 function deepest(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
@@ -28,7 +31,7 @@ function deepest(snapshot: ActivatedRouteSnapshot): ActivatedRouteSnapshot {
  * Skip link (SC 2.4.1): https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html
  */
 @Component({
-  imports: [RouterOutlet, TranslocoPipe, AppNav, CdkPortalOutlet],
+  imports: [RouterOutlet, TranslocoPipe, AboutButton, AppNav, CdkPortalOutlet],
   selector: 'app-root',
   templateUrl: './app.html',
   styleUrl: './app.css',
@@ -53,6 +56,7 @@ export class App {
 
   protected readonly headingKey = () => this.data().heading ?? 'app.name';
   protected readonly fit = () => this.data().fit === true;
+  protected readonly about = () => this.data().about === true;
   protected readonly actions = inject(TopBar).actions;
   /** Reads the stored settings at start, so the theme applies on every page (spec 007, R9). */
   private readonly settings = inject(SettingsService);

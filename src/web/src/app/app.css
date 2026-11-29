@@ -43,6 +43,24 @@
     gap: 0.5rem;
     padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
   }
+
+  /* Room for the (i) beside the title on a phone (the author, 2026-11-29). */
+  .shell-fit .shell-title {
+    font-size: 1.125rem;
+  }
+}
+
+/* The title and the (i) beside it. */
+.shell-heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.125rem;
+}
+
+/* With the (i) the title keeps its width; the camera chip wraps instead (spec 014). */
+.shell-heading.with-about {
+  flex: none;
 }
 
 /* M3 title large. Focused after navigation (tabindex="-1"), so no focus ring on it. */

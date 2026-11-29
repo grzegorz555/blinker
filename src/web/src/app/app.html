@@ -10,7 +10,13 @@
     >
       {{ 'app.skipToMain' | transloco }}
     </a>
-    <h1 #heading tabindex="-1" class="shell-title">{{ headingKey() | transloco }}</h1>
+    <div class="shell-heading" [class.with-about]="about()">
+      <h1 #heading tabindex="-1" class="shell-title">{{ headingKey() | transloco }}</h1>
+      <!-- The (i) beside the title of the main screen: what Blinker is for (the author, 2026-11-29). -->
+      @if (about()) {
+        <app-about-button />
+      }
+    </div>
     <div class="flex items-center gap-2">
       <ng-template [cdkPortalOutlet]="actions()" />
     </div>
