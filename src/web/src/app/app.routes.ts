@@ -8,7 +8,7 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'titles.counting',
-    data: { heading: 'nav.counting', fit: true } satisfies ShellData,
+    data: { heading: 'nav.counting', fit: true, about: true } satisfies ShellData,
     loadComponent: () => import('./features/counting/counting-page').then((m) => m.CountingPage),
   },
   {

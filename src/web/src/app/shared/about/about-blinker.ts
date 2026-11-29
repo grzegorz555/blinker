@@ -1,8 +1,8 @@
-// The (i) in the question card of Liczenie (Counting): what Blinker is for, in one dialog (the author, 2026-11-28).
+// The (i) beside the page title of Liczenie (Counting): what Blinker is for, in one dialog (the author, 2026-11-28).
 // MatDialog gives the dialog role, the focus trap, Esc, and the focus back on (i) when it closes:
 // https://material.angular.dev/components/dialog/overview, https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/
 // The texts have no pronouns: Blinker may have more than one user (the author, 2026-11-28).
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import {
   MatDialog,
@@ -71,7 +71,7 @@ export class AboutDialog {
   protected readonly signals = ABOUT_SIGNALS;
 }
 
-/** The (i) button in the question card: an icon with a full accessible name. */
+/** The (i) beside the page title: an icon with a full accessible name, on a filled circle so it stands out. */
 @Component({
   selector: 'app-about-button',
   imports: [MatIconButton, TranslocoPipe],
@@ -79,6 +79,7 @@ export class AboutDialog {
     <button
       matIconButton
       type="button"
+      #trigger
       class="about-btn"
       data-testid="about-open"
       [attr.aria-label]="'about.open' | transloco"
@@ -100,32 +101,39 @@ export class AboutDialog {
     </button>
   `,
   styles: `
-    /* In the question card of Liczenie (Counting): at its end, centred, so the card keeps its height. The circle is
-       36 px; the touch target stays 48 px. */
+    /* Beside the page title (the author, 2026-11-29: the icon in the card was too small to notice). A 36 px filled
+       circle in the primary container colour; Material's touch target around it stays 48 px. */
     :host {
-      position: absolute;
-      inset-inline-end: 0.25rem;
-      top: 50%;
-      transform: translateY(-50%);
+      display: inline-flex;
+      flex: none;
     }
     .about-btn {
       --mat-icon-button-state-layer-size: 36px;
-      --mat-icon-button-icon-size: 22px;
-      color: inherit;
+      --mat-icon-button-icon-size: 24px;
+      --mat-icon-button-state-layer-color: var(--on-primary-container);
+      --mat-icon-button-ripple-color: color-mix(
+        in srgb,
+        var(--on-primary-container) 16%,
+        transparent
+      );
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
     }
     .about-btn svg {
-      width: 22px;
-      height: 22px;
+      width: 24px;
+      height: 24px;
     }
   `,
 })
 export class AboutButton {
   private readonly dialog = inject(MatDialog);
+  private readonly trigger = viewChild.required('trigger', { read: ElementRef<HTMLElement> });
 
   open(): void {
     this.dialog.open(AboutDialog, {
       autoFocus: 'first-tabbable',
-      restoreFocus: true,
+      // The element itself, not the focus at open time: Safari does not focus a button on click.
+      restoreFocus: this.trigger().nativeElement,
       maxWidth: '32rem',
     });
   }

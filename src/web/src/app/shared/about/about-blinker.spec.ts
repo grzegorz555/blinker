@@ -1,5 +1,6 @@
-// The (i) in Liczenie (Counting) and its dialog: what Blinker is for (the author, 2026-11-28).
+// The (i) beside the title of Liczenie (Counting) and its dialog: what Blinker is for (the author, 2026-11-28).
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { translocoTesting } from '../../../testing/transloco';
 import { AboutButton } from './about-blinker';
 
@@ -16,7 +17,12 @@ describe('AboutButton and AboutDialog', () => {
   }
   const dialog = () => document.querySelector<HTMLElement>('mat-dialog-container');
 
-  afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((e) => e.remove()));
+  // Close the dialogs while the injector lives, then drop the overlay.
+  afterEach(async () => {
+    TestBed.inject(MatDialog).closeAll();
+    await new Promise((r) => setTimeout(r, 300));
+    document.querySelectorAll('.cdk-overlay-container').forEach((e) => e.remove());
+  });
 
   it('is an icon button with a full name, announced as opening a dialog; the icon is decorative', async () => {
     const { button } = await render();
