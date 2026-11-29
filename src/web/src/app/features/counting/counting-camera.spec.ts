@@ -130,7 +130,7 @@ describe('CountingPage with the camera (spec 012)', () => {
       await fixture.whenStable();
       expect(toggle(root).textContent?.trim()).toBe('Camera');
       expect(toggle(root).getAttribute('aria-pressed')).toBe('true');
-      const children = [...root.querySelectorAll('header > *')];
+      const children = [...root.querySelectorAll('header app-counting-bar > *')];
       expect(children[0].tagName).toBe('APP-CAMERA-CHIP');
       expect(children[1]).toBe(toggle(root));
       expect(children[2].textContent).toContain('Pause');
