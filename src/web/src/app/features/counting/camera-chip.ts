@@ -35,7 +35,36 @@ import { TranslocoPipe } from '@jsverse/transloco';
           <path d="M3 3l18 18" />
         }
       </svg>
-      <span>{{ statusKey() | transloco }}</span>
+      @if (help()) {
+        <!-- Spec 012, R4: without permission the status opens the help: how to allow the camera (the author,
+             2026-11-29). The name starts with the visible text (SC 2.5.3). -->
+        <button
+          type="button"
+          class="chip-help"
+          data-testid="camera-help-open"
+          aria-haspopup="dialog"
+          [attr.aria-label]="
+            (statusKey() | transloco) + ': ' + ('counting.camera.help.open' | transloco)
+          "
+          (click)="openHelp.emit()"
+        >
+          {{ statusKey() | transloco }}
+          <svg
+            aria-hidden="true"
+            class="help-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="9" />
+            <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.01" />
+          </svg>
+        </button>
+      } @else {
+        <span>{{ statusKey() | transloco }}</span>
+      }
     </span>
   `,
   styleUrl: './camera-chip.css',
@@ -46,6 +75,9 @@ export class CameraChip implements AfterViewInit {
   readonly problem = input(false);
   readonly preview = input(false);
   readonly mirrored = input(true);
+  /** The camera is blocked: the status becomes a button that opens the help (spec 012, R4). */
+  readonly help = input(false);
+  readonly openHelp = output();
   /** The video element, once it exists, for the camera to play into. */
   readonly ready = output<HTMLVideoElement>();
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');

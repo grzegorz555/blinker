@@ -105,6 +105,34 @@
         "unsupported": "Bez kamery",
         "model": "Błąd modelu",
         "failed": "Błąd kamery"
+      },
+      "help": {
+        "open": "jak włączyć kamerę",
+        "title": "Jak włączyć kamerę",
+        "intro": "Przeglądarka nie pozwala Blinkerowi używać kamery. Obraz z kamery i tak nigdy nie opuszcza urządzenia.",
+        "prompt": "Naciśnij „Spróbuj ponownie”: przeglądarka zapyta o kamerę jeszcze raz. Wybierz wtedy „Zezwól”.",
+        "retry": "Spróbuj ponownie",
+        "close": "Zamknij",
+        "android": {
+          "1": "W Chrome otwórz menu ⋮, potem Ustawienia → Ustawienia witryn → Kamera.",
+          "2": "Znajdź adres Blinkera na liście zablokowanych i wybierz „Zezwól”.",
+          "3": "Wróć tutaj i naciśnij „Spróbuj ponownie”. Kamera włączy się też sama, gdy zgoda wróci."
+        },
+        "ios": {
+          "1": "Otwórz Ustawienia iPhone’a lub iPada → Aplikacje → Safari → Kamera (w starszym iOS: Ustawienia → Safari → Kamera).",
+          "2": "Wybierz „Pytaj” albo „Pozwalaj”.",
+          "3": "Wróć tutaj i naciśnij „Spróbuj ponownie”. Jeśli to nie wystarczy, zamknij Blinkera i otwórz go ponownie."
+        },
+        "desktop": {
+          "1": "Kliknij ikonę ustawień strony po lewej stronie adresu.",
+          "2": "Przy „Kamera” wybierz „Zezwól”.",
+          "3": "Naciśnij „Spróbuj ponownie” albo odśwież stronę."
+        },
+        "system": {
+          "android": "Nadal nic? W ustawieniach telefonu sprawdź, czy Chrome ma dostęp do aparatu.",
+          "ios": "Nadal nic? Sprawdź Ustawienia → Czas przed ekranem, czy kamera nie jest tam zablokowana.",
+          "desktop": "Nadal nic? Sprawdź w ustawieniach prywatności systemu, czy przeglądarka może używać kamery."
+        }
       }
     },
     "askPhrase": "{{phrase}}?",

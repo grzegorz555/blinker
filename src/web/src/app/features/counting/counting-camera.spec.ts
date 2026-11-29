@@ -115,6 +115,34 @@ describe('CountingPage with the camera (spec 012)', () => {
     expect(tracker.stop).toHaveBeenCalled();
   });
 
+  it('blocked by the browser: the status opens the help, and "Try again" starts the camera again', async () => {
+    const { tracker, root, fixture, text } = await render({ camera: true });
+    expect(root.querySelector('[data-testid="camera-help-open"]')).toBeNull();
+    tracker.status.set('error');
+    tracker.error.set('denied');
+    await fixture.whenStable();
+    const open = root.querySelector<HTMLButtonElement>('[data-testid="camera-help-open"]')!;
+    expect(text('camera-status')).toContain('No permission');
+    expect(open.getAttribute('aria-label')).toBe('No permission: how to turn the camera on');
+    expect(open.getAttribute('aria-haspopup')).toBe('dialog');
+    open.click();
+    await vi.waitFor(() => expect(document.querySelector('app-camera-help')).not.toBeNull());
+    const retry = [...document.querySelectorAll<HTMLButtonElement>('app-camera-help button')].find(
+      (b) => b.textContent?.trim() === 'Try again',
+    )!;
+    retry.click();
+    await vi.waitFor(() => expect(tracker.reopen).toHaveBeenCalledTimes(1));
+    document.querySelectorAll('.cdk-overlay-container').forEach((e) => e.remove());
+  });
+
+  it('another camera error keeps a plain status, without the help', async () => {
+    const { tracker, root, fixture } = await render({ camera: true });
+    tracker.status.set('error');
+    tracker.error.set('no-camera');
+    await fixture.whenStable();
+    expect(root.querySelector('[data-testid="camera-help-open"]')).toBeNull();
+  });
+
   describe('the "Kamera" (Camera) toggle (spec 014, R10, R13)', () => {
     const toggle = (root: HTMLElement) =>
       root.querySelector<HTMLButtonElement>('[data-testid="camera-toggle"]')!;

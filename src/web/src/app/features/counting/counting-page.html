@@ -9,9 +9,11 @@
     [preview]="cameraPreview()"
     [mirrored]="cameraMirrored()"
     [paused]="paused()"
+    [help]="cameraHelp()"
     (ready)="startCamera($event)"
     (toggleCamera)="toggleCamera()"
     (togglePause)="send('PAUSE')"
+    (openHelp)="openCameraHelp()"
   />
 </ng-template>
 
