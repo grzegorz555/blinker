@@ -10,6 +10,7 @@ import {
 } from '@angular/material/dialog';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
+import { DIALOG_MOTION } from '../dialog-motion';
 
 /** Transloco keys of one confirmation (spec 007, R5). */
 export interface ConfirmData {
@@ -70,6 +71,7 @@ export class ConfirmService {
       autoFocus: 'first-tabbable',
       restoreFocus: true,
       maxWidth: '28rem',
+      ...DIALOG_MOTION,
     });
     return (await firstValueFrom(ref.afterClosed())) === true;
   }

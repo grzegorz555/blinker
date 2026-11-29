@@ -33,6 +33,18 @@
   overflow: hidden;
 }
 
+/* Dialogs (shared/dialog-motion.ts): the backdrop fades in and out within the dialog's own 150 ms exit, so it is not
+   cut off when the overlay goes. Two classes beat the CDK rule (400 ms), which the CDK adds after this file. */
+.cdk-overlay-container .cdk-overlay-backdrop {
+  transition-duration: 150ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cdk-overlay-container .cdk-overlay-backdrop {
+    transition: none;
+  }
+}
+
 /* Every switch: Material leaves 4 px between the switch and its label, which reads as cramped (the author,
    2026-11-28); 12 px keeps the label clearly apart and still tied to its switch. */
 .mat-mdc-slide-toggle .mdc-label {
