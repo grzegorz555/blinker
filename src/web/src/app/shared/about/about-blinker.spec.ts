@@ -34,7 +34,7 @@ describe('AboutButton and AboutDialog', () => {
   it('opens a dialog labelled by its title, with how it works, the five signals and privacy', async () => {
     const { button } = await render();
     button.click();
-    await new Promise((r) => setTimeout(r));
+    await vi.waitFor(() => expect(dialog()?.getAttribute('role')).toBe('dialog'));
     const el = dialog()!;
     expect(el.getAttribute('role')).toBe('dialog');
     const title = el.querySelector('h2')!;
@@ -53,7 +53,7 @@ describe('AboutButton and AboutDialog', () => {
   it('has one Close button, marked for the first focus, that closes it', async () => {
     const { button } = await render();
     button.click();
-    await new Promise((r) => setTimeout(r));
+    await vi.waitFor(() => expect(dialog()?.getAttribute('role')).toBe('dialog'));
     const buttons = [...dialog()!.querySelectorAll('button')];
     expect(buttons.map((b) => b.textContent?.trim())).toEqual(['Close']);
     expect(buttons[0]!.hasAttribute('cdkFocusInitial')).toBe(true);

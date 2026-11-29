@@ -25,5 +25,6 @@ axe catches this only when the overlay is visible, so the test must focus it fir
 - Skip links and other focus-revealed controls must not cover another target. In the normal flow they push content
   down, which is fine on a scrolling page but not on a full-height one: in spec 007 the skip link pushed Liczenie
   (Counting) down, and the sticky navigation bar then covered the signal buttons (axe target-size on the Pixel). Since
-  spec 007 the skip link sits in the top app bar over the page title, which is text, not a target.
+  spec 007 the skip link sits in the top app bar over the page title, which is text, not a target. The (i) beside the title of Liczenie (Counting) (2026-11-29) is hidden while the skip
+  link is focused, so it is not covered.
 - E2E accessibility tests also scan **interactive states** (focused, open, expanded), not only the initial page.
