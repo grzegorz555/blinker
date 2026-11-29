@@ -105,6 +105,34 @@
         "unsupported": "No camera",
         "model": "Model error",
         "failed": "Camera error"
+      },
+      "help": {
+        "open": "how to turn the camera on",
+        "title": "How to turn the camera on",
+        "intro": "The browser does not let Blinker use the camera. The camera image never leaves the device anyway.",
+        "prompt": "Press \"Try again\": the browser asks for the camera once more. Then choose \"Allow\".",
+        "retry": "Try again",
+        "close": "Close",
+        "android": {
+          "1": "In Chrome, open the ⋮ menu, then Settings → Site settings → Camera.",
+          "2": "Find the Blinker address in the blocked list and choose \"Allow\".",
+          "3": "Come back here and press \"Try again\". The camera also starts by itself once it is allowed."
+        },
+        "ios": {
+          "1": "Open the iPhone or iPad Settings → Apps → Safari → Camera (on older iOS: Settings → Safari → Camera).",
+          "2": "Choose \"Ask\" or \"Allow\".",
+          "3": "Come back here and press \"Try again\". If that is not enough, close Blinker and open it again."
+        },
+        "desktop": {
+          "1": "Click the site settings icon at the left of the address.",
+          "2": "Next to \"Camera\", choose \"Allow\".",
+          "3": "Press \"Try again\" or reload the page."
+        },
+        "system": {
+          "android": "Still nothing? In the phone settings, check that Chrome may use the camera.",
+          "ios": "Still nothing? Check Settings → Screen Time, in case the camera is blocked there.",
+          "desktop": "Still nothing? In the system privacy settings, check that the browser may use the camera."
+        }
       }
     },
     "askPhrase": "{{phrase}}?",

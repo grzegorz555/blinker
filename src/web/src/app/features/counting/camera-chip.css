@@ -14,7 +14,7 @@
   color: var(--muted);
 }
 
-.chip > span:last-child {
+.chip > :last-child {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -22,6 +22,34 @@
 
 svg {
   flex: 0 0 auto;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* The status as a button (no permission): underlined, with a help icon, and a 44 px touch target. */
+.chip-help {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.125rem;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--fg);
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.chip-help:focus-visible {
+  outline: 3px solid var(--highlight);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
+}
+
+.chip-help .help-icon {
   width: 1rem;
   height: 1rem;
 }
@@ -59,7 +87,7 @@ video {
 
 /* Spec 014: on a narrow top bar the status text wraps (two lines at most) instead of pushing the buttons away. */
 @media (max-width: 599px) {
-  .chip > span:last-child {
+  .chip > :last-child {
     overflow: visible;
     white-space: normal;
     text-overflow: clip;

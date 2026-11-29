@@ -6,7 +6,9 @@
     [attr.data-detail]="detail()"
     [preview]="preview()"
     [mirrored]="mirrored()"
+    [help]="help()"
     (ready)="ready.emit($event)"
+    (openHelp)="openHelp.emit()"
   />
   <!-- Spec 014, R10: "Kamera" (Camera) is a toggle like "Pauza" (Pause): a constant label, the state in aria-pressed. -->
   <button

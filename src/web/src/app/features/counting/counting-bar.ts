@@ -25,9 +25,12 @@ export class CountingBar {
   readonly preview = input(false);
   readonly mirrored = input(true);
   readonly paused = input.required<boolean>();
+  /** The camera is blocked: the chip status opens the help (camera-help.ts). */
+  readonly help = input(false);
 
   /** The chip's video element is ready for the camera. */
   readonly ready = output<HTMLVideoElement>();
   readonly toggleCamera = output();
   readonly togglePause = output();
+  readonly openHelp = output();
 }

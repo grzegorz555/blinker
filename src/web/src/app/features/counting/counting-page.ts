@@ -10,6 +10,7 @@ import {
   type OnDestroy,
   viewChild,
 } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { CountingService } from '../../core/counting/counting.service';
 import { total, type TouchTarget } from '../../core/counting/counting';
@@ -20,12 +21,18 @@ import { keepScreenAwake, type WakeLockLike } from '../../core/screen/wake-lock'
 import { SettingsService } from '../../core/settings/settings.service';
 import { SignalCue } from '../../core/sound/cue';
 import { CameraInput } from '../../core/vision/camera-input.service';
+import {
+  cameraPermission,
+  helpPlatform,
+  onCameraGranted,
+} from '../../core/vision/camera-permission';
 import { FACE_WORKER, FaceTrackerService } from '../../core/vision/face-tracker.service';
 import { createFaceWorker } from '../../core/vision/face-worker';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
 import { TopBar } from '../../shell/top-bar';
 import { BoardView, type CellPick } from './board-view';
 import { CountingBar } from './counting-bar';
+import { CameraHelp, RETRY, type CameraHelpData } from './camera-help';
 import { SignalPanel } from './signal-panel';
 
 /**
@@ -49,6 +56,8 @@ import { SignalPanel } from './signal-panel';
 export class CountingPage implements AfterViewInit, OnDestroy {
   private readonly counting = inject(CountingService);
   private readonly confirmService = inject(ConfirmService);
+  private readonly dialog = inject(MatDialog);
+  private readonly doc = inject(DOCUMENT);
   private readonly topBar = inject(TopBar);
   private readonly settings = inject(SettingsService).settings;
   private readonly actions = viewChild.required(CdkPortal);
@@ -75,6 +84,10 @@ export class CountingPage implements AfterViewInit, OnDestroy {
     return face === false ? 'counting.camera.noFace' : 'counting.camera.face';
   });
   protected readonly cameraErrorDetail = this.camera.errorDetail;
+  /** Spec 012, R4: blocked by the browser, so the status opens the help (the author, 2026-11-29). */
+  protected readonly cameraHelp = computed(
+    () => !this.cameraOff() && this.camera.status() === 'error' && this.camera.error() === 'denied',
+  );
   protected readonly cameraProblem = computed(
     () =>
       this.cameraOff() || this.camera.status() === 'error' || this.camera.faceInView() === false,
@@ -140,9 +153,14 @@ export class CountingPage implements AfterViewInit, OnDestroy {
     const wakeLock = (doc.defaultView?.navigator as { wakeLock?: WakeLockLike } | undefined)
       ?.wakeLock;
     const release = keepScreenAwake(wakeLock, doc);
+    // Spec 012, R4: allowed in the browser settings while Blinker is open, the camera starts again by itself.
+    const stopWatch = onCameraGranted(doc.defaultView?.navigator.permissions, () => {
+      if (this.cameraHelp()) this.camera.reopen();
+    });
     inject(DestroyRef).onDestroy(() => {
       stopKeys();
       release();
+      stopWatch();
     });
   }
 
@@ -175,6 +193,25 @@ export class CountingPage implements AfterViewInit, OnDestroy {
       this.cameraOff.set(true);
       this.camera.release();
     }
+  }
+
+  /** Spec 012, R4: the steps to allow the camera on this device; "Spróbuj ponownie" (Try again) starts it again. */
+  protected async openCameraHelp(): Promise<void> {
+    const nav = this.doc.defaultView?.navigator;
+    const data: CameraHelpData = {
+      platform: helpPlatform(nav?.userAgent ?? '', nav?.maxTouchPoints ?? 0),
+      permission: await cameraPermission(nav?.permissions),
+    };
+    const ref = this.dialog.open<CameraHelp, CameraHelpData, string>(CameraHelp, {
+      data,
+      autoFocus: 'first-tabbable',
+      // The status button itself, not the focus at open time: Safari does not focus a button on click.
+      restoreFocus: '.chip-help',
+      maxWidth: '32rem',
+    });
+    ref.afterClosed().subscribe((result) => {
+      if (result === RETRY && this.cameraHelp()) this.camera.reopen();
+    });
   }
 
   protected send(type: InputSignalType): void {
