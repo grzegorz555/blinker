@@ -36,6 +36,7 @@ Body: **Context** (what happened), **Lesson** (the rule), **How to apply** (wher
 
 ## Accessibility
 * [A visible skip link must not overlap other targets](skip-link-must-not-overlap.md) - SC 2.5.8; never cover another control; scan focused states with axe.
+* [A dialog's backdrop must finish fading within its exit animation](dialog-backdrop-fade.md) - MatDialog removes the overlay when its exit ends; use DIALOG_MOTION and the 150 ms backdrop.
 * [Content under a sticky bar counts as covered](sticky-bar-covers-controls.md) - Keep the shell the viewport high and let only main scroll.
 * [A live role on a list element removes the list](log-role-on-a-list.md) - Put role="log" on a wrapper, not on the ol.
 

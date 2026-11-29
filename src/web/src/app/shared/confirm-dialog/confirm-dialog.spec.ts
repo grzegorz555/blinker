@@ -1,4 +1,6 @@
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { DIALOG_MOTION } from '../dialog-motion';
 import { translocoTesting } from '../../../testing/transloco';
 import { ConfirmService, type ConfirmData } from './confirm-dialog';
 
@@ -49,5 +51,13 @@ describe('ConfirmService (spec 007, R5)', () => {
     const { result, button } = await open();
     button('Clear').click();
     expect(await result).toBe(true);
+  });
+
+  it('opens with the shared dialog motion, so the backdrop fade ends with the dialog (styles.css)', async () => {
+    await TestBed.configureTestingModule({ imports: [translocoTesting()] }).compileComponents();
+    const spy = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    void TestBed.inject(ConfirmService).confirm(data);
+    expect(spy.mock.calls[0]![1]).toMatchObject(DIALOG_MOTION);
+    expect(DIALOG_MOTION.exitAnimationDuration).toBe(150);
   });
 });
