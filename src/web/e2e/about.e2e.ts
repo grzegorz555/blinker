@@ -12,10 +12,23 @@ test.describe('O Blinkerze (About Blinker)', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Liczenie' })).toBeVisible();
     const open = page.getByRole('button', { name: 'O Blinkerze' });
     await expect(open).toBeVisible();
-    // The circle is 36 px; Material's touch target around it is 48 px (the project asks 44, SC 2.5.8 asks 24).
-    const target = (await open.locator('.mat-mdc-button-touch-target').boundingBox())!;
-    expect(target.width).toBeGreaterThanOrEqual(44);
-    expect(target.height).toBeGreaterThanOrEqual(44);
+    // The circle is 36 px; its touch target is 48 px (the project asks 44, SC 2.5.8 asks 24): a tap 22 px from the
+    // centre, in each direction, still hits the (i).
+    const box = (await open.boundingBox())!;
+    const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2];
+    for (const [dx, dy] of [
+      [22, 0],
+      [-22, 0],
+      [0, 22],
+      [0, -22],
+    ]) {
+      const hit = await page.evaluate(
+        ([x, y]) =>
+          document.elementFromPoint(x!, y!)?.closest('[data-testid="about-open"]') != null,
+        [cx + dx!, cy + dy!],
+      );
+      expect(hit).toBe(true);
+    }
 
     await open.click();
     const dialog = page.getByRole('dialog', { name: 'O Blinkerze' });
