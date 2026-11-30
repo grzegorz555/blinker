@@ -86,7 +86,7 @@ asks it aloud and shows it above the board: "Zmień pozycję?" (Change my positi
 | "Brak twarzy" (No face) | Move the stand so the whole face is in view; add light from the front; avoid a bright window behind the person. |
 | It misses blinks or counts extra | Run Kalibracja (Calibration) again in the usual light. Check the levels in Diagnostyka (Diagnostics). |
 | No sound | Check the volume and the silent switch; Ustawienia (Settings) → "Posłuchaj" (Listen). |
-| The camera does not start | "Bez zgody" (No permission): tap it for the steps on this device, then "Spróbuj ponownie" (Try again); once allowed in the settings, the camera starts by itself. Otherwise close other apps that use the camera; "Kamera" (Camera) in Liczenie (Counting) starts it again. |
+| The camera does not start | "Bez zgody" (No permission): tap it for the steps on this device, then "Spróbuj ponownie" (Try again); if the browser still blocks it, the help opens again and says so; once allowed in the settings, the camera starts by itself. Otherwise close other apps that use the camera; "Kamera" (Camera) in Liczenie (Counting) starts it again. |
 | A wrong letter | A shake removes it; "Cofnij literę" (Undo letter) does the same by tap. Nothing is said aloud without a confirmation. |
 | Start over on this device | Ustawienia (Settings) → "Usuń wszystkie dane" (Delete all data), after a confirmation. |
 | A new phone, or the browser data was cleared | On the old device: Ustawienia (Settings) → "Zapisz kopię" (Save a backup). On the new one: "Wczytaj kopię" (Restore a backup) with that file. Save a backup after each calibration. |

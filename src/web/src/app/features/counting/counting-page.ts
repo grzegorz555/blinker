@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
   signal,
   type AfterViewInit,
@@ -29,10 +30,11 @@ import {
 import { FACE_WORKER, FaceTrackerService } from '../../core/vision/face-tracker.service';
 import { createFaceWorker } from '../../core/vision/face-worker';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
+import { DIALOG_MOTION } from '../../shared/dialog-motion';
 import { TopBar } from '../../shell/top-bar';
 import { BoardView, type CellPick } from './board-view';
 import { CountingBar } from './counting-bar';
-import { CameraHelp, RETRY, type CameraHelpData } from './camera-help';
+import { CameraHelp, RETRY, STILL_BLOCKED_ID, type CameraHelpData } from './camera-help';
 import { SignalPanel } from './signal-panel';
 
 /**
@@ -157,6 +159,15 @@ export class CountingPage implements AfterViewInit, OnDestroy {
     const stopWatch = onCameraGranted(doc.defaultView?.navigator.permissions, () => {
       if (this.cameraHelp()) this.camera.reopen();
     });
+    // Spec 012, R4: when the browser is still blocked, "Spróbuj ponownie" (Try again) fails at once without a prompt,
+    // so the status looked unchanged (the author, 2026-11-30). The result of the retry opens the help again and says so.
+    effect(() => {
+      if (!this.retrying()) return;
+      const status = this.camera.status();
+      if (status === 'starting') return;
+      this.retrying.set(false);
+      if (this.cameraHelp()) void this.openCameraHelp(true);
+    });
     inject(DestroyRef).onDestroy(() => {
       stopKeys();
       release();
@@ -195,22 +206,35 @@ export class CountingPage implements AfterViewInit, OnDestroy {
     }
   }
 
-  /** Spec 012, R4: the steps to allow the camera on this device; "Spróbuj ponownie" (Try again) starts it again. */
-  protected async openCameraHelp(): Promise<void> {
+  /** A retry from the help is under way: its result decides whether the help opens again (R4). */
+  private readonly retrying = signal(false);
+
+  /**
+   * Spec 012, R4: the steps to allow the camera on this device; "Spróbuj ponownie" (Try again) starts it again.
+   * `stillBlocked`: the retry just failed, so the help says the browser still blocks the camera.
+   */
+  protected async openCameraHelp(stillBlocked = false): Promise<void> {
     const nav = this.doc.defaultView?.navigator;
     const data: CameraHelpData = {
       platform: helpPlatform(nav?.userAgent ?? '', nav?.maxTouchPoints ?? 0),
       permission: await cameraPermission(nav?.permissions),
+      stillBlocked,
     };
     const ref = this.dialog.open<CameraHelp, CameraHelpData, string>(CameraHelp, {
+      ...DIALOG_MOTION,
       data,
+      // The new line is read with the dialog, not only seen (SC 4.1.3): the dialog is described by it.
+      ariaDescribedBy: stillBlocked ? STILL_BLOCKED_ID : null,
       autoFocus: 'first-tabbable',
       // The status button itself, not the focus at open time: Safari does not focus a button on click.
       restoreFocus: '.chip-help',
       maxWidth: '32rem',
     });
     ref.afterClosed().subscribe((result) => {
-      if (result === RETRY && this.cameraHelp()) this.camera.reopen();
+      if (result !== RETRY || !this.cameraHelp()) return;
+      this.camera.reopen();
+      // The camera starts at once (status "starting"); its end, running or blocked again, is watched above.
+      this.retrying.set(this.camera.status() === 'starting');
     });
   }
 

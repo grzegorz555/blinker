@@ -113,6 +113,7 @@
         "prompt": "Naciśnij „Spróbuj ponownie”: przeglądarka zapyta o kamerę jeszcze raz. Wybierz wtedy „Zezwól”.",
         "retry": "Spróbuj ponownie",
         "close": "Zamknij",
+        "stillBlocked": "Przeglądarka nadal blokuje kamerę. Zmień zgodę według kroków poniżej i spróbuj ponownie.",
         "android": {
           "1": "W Chrome otwórz menu ⋮, potem Ustawienia → Ustawienia witryn → Kamera.",
           "2": "Znajdź adres Blinkera na liście zablokowanych i wybierz „Zezwól”.",

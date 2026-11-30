@@ -16,7 +16,12 @@ import type { CameraPermission, HelpPlatform } from '../../core/vision/camera-pe
 export interface CameraHelpData {
   readonly platform: HelpPlatform;
   readonly permission: CameraPermission;
+  /** "Spróbuj ponownie" (Try again) has just failed: the browser still blocks the camera, so the steps show. */
+  readonly stillBlocked?: boolean;
 }
+
+/** The id of the line that says the camera is still blocked; the dialog is described by it (the opener sets it). */
+export const STILL_BLOCKED_ID = 'camera-help-still-blocked';
 
 /** The dialog closes with this when the person asks to try the camera again. */
 export const RETRY = 'retry';
@@ -37,8 +42,13 @@ export const HELP_STEPS = [1, 2, 3] as const;
   template: `
     <h2 mat-dialog-title>{{ 'counting.camera.help.title' | transloco }}</h2>
     <mat-dialog-content tabindex="0" [attr.aria-label]="'counting.camera.help.title' | transloco">
+      @if (data.stillBlocked) {
+        <p class="still-blocked" [id]="stillBlockedId" data-testid="camera-help-still-blocked">
+          {{ 'counting.camera.help.stillBlocked' | transloco }}
+        </p>
+      }
       <p>{{ 'counting.camera.help.intro' | transloco }}</p>
-      @if (data.permission === 'prompt') {
+      @if (data.permission === 'prompt' && !data.stillBlocked) {
         <p data-testid="camera-help-prompt">{{ 'counting.camera.help.prompt' | transloco }}</p>
       } @else {
         <ol data-testid="camera-help-steps">
@@ -62,6 +72,9 @@ export const HELP_STEPS = [1, 2, 3] as const;
     p {
       margin: 0 0 0.5rem;
     }
+    .still-blocked {
+      font-weight: 600;
+    }
     /* Tailwind's reset removes the numbers; the steps keep them, so the order reads. */
     ol {
       margin: 0 0 0.5rem;
@@ -77,4 +90,5 @@ export class CameraHelp {
   protected readonly data = inject<CameraHelpData>(MAT_DIALOG_DATA);
   protected readonly steps = HELP_STEPS;
   protected readonly retry = RETRY;
+  protected readonly stillBlockedId = STILL_BLOCKED_ID;
 }

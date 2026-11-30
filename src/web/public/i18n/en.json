@@ -113,6 +113,7 @@
         "prompt": "Press \"Try again\": the browser asks for the camera once more. Then choose \"Allow\".",
         "retry": "Try again",
         "close": "Close",
+        "stillBlocked": "The browser still blocks the camera. Change the permission with the steps below, then try again.",
         "android": {
           "1": "In Chrome, open the ⋮ menu, then Settings → Site settings → Camera.",
           "2": "Find the Blinker address in the blocked list and choose \"Allow\".",

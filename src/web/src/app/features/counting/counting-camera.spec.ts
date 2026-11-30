@@ -2,6 +2,7 @@
 import { PortalModule } from '@angular/cdk/portal';
 import { Component, inject, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideRouter } from '@angular/router';
 import { translocoTesting } from '../../../testing/transloco';
 import { SPEAKER, TICK_SCHEDULER, type TickScheduler } from '../../core/counting/counting.service';
@@ -13,6 +14,7 @@ import { STORAGE } from '../../core/storage/local-store';
 import type { FaceFrame } from '../../core/vision/face-frame';
 import { FaceTrackerService, type TrackerStatus } from '../../core/vision/face-tracker.service';
 import { ConfirmService } from '../../shared/confirm-dialog/confirm-dialog';
+import { DIALOG_MOTION } from '../../shared/dialog-motion';
 import { TopBar } from '../../shell/top-bar';
 import { CountingPage } from './counting-page';
 import { memoryStorage } from '../../../testing/memory-storage';
@@ -133,6 +135,66 @@ describe('CountingPage with the camera (spec 012)', () => {
     retry.click();
     await vi.waitFor(() => expect(tracker.reopen).toHaveBeenCalledTimes(1));
     document.querySelectorAll('.cdk-overlay-container').forEach((e) => e.remove());
+  });
+
+  describe('"Spróbuj ponownie" (Try again) from the help (R4)', () => {
+    const helps = () => document.querySelectorAll('app-camera-help');
+    const stillBlocked = () => document.querySelector('[data-testid="camera-help-still-blocked"]');
+
+    async function blockedAndRetry() {
+      const r = await render({ camera: true });
+      const { tracker, root, fixture } = r;
+      // The real tracker sets "starting" at once and ends running, or in error when still blocked.
+      tracker.reopen.mockImplementation(() => {
+        tracker.error.set(null);
+        tracker.status.set('starting');
+      });
+      tracker.status.set('error');
+      tracker.error.set('denied');
+      await fixture.whenStable();
+      const open = vi.spyOn(TestBed.inject(MatDialog), 'open');
+      root.querySelector<HTMLButtonElement>('[data-testid="camera-help-open"]')!.click();
+      await vi.waitFor(() => expect(helps()).toHaveLength(1));
+      expect(stillBlocked()).toBeNull();
+      const retry = [
+        ...document.querySelectorAll<HTMLButtonElement>('app-camera-help button'),
+      ].find((b) => b.textContent?.trim() === 'Try again')!;
+      retry.click();
+      await vi.waitFor(() => expect(tracker.reopen).toHaveBeenCalledTimes(1));
+      await vi.waitFor(() => expect(helps()).toHaveLength(0));
+      return { ...r, open };
+    }
+
+    afterEach(() => document.querySelectorAll('.cdk-overlay-container').forEach((e) => e.remove()));
+
+    it('blocked again: the help opens again and says the camera is still blocked', async () => {
+      const { tracker, fixture, open } = await blockedAndRetry();
+      expect(open.mock.calls[0]![1]).toMatchObject(DIALOG_MOTION);
+      tracker.status.set('error');
+      tracker.error.set('denied');
+      await fixture.whenStable();
+      await vi.waitFor(() => expect(stillBlocked()).not.toBeNull());
+      expect(helps()).toHaveLength(1);
+      expect(open).toHaveBeenCalledTimes(2);
+      expect(open.mock.calls[1]![1]).toMatchObject({
+        ...DIALOG_MOTION,
+        ariaDescribedBy: 'camera-help-still-blocked',
+        data: { stillBlocked: true },
+      });
+    });
+
+    it('the camera starts: the help does not open again', async () => {
+      const { tracker, fixture, open } = await blockedAndRetry();
+      tracker.status.set('running');
+      await fixture.whenStable();
+      // A later block is not the result of this retry: no help by itself.
+      tracker.status.set('error');
+      tracker.error.set('denied');
+      await fixture.whenStable();
+      await new Promise((r) => setTimeout(r, 50));
+      expect(helps()).toHaveLength(0);
+      expect(open).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('another camera error keeps a plain status, without the help', async () => {
