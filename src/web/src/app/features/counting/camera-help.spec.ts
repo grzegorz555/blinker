@@ -4,7 +4,13 @@ import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
 import { translocoTesting } from '../../../testing/transloco';
 import type { HelpPlatform } from '../../core/vision/camera-permission';
-import { CameraHelp, HELP_STEPS, RETRY, type CameraHelpData } from './camera-help';
+import {
+  CameraHelp,
+  HELP_STEPS,
+  RETRY,
+  STILL_BLOCKED_ID,
+  type CameraHelpData,
+} from './camera-help';
 
 describe('CameraHelp', () => {
   async function open(data: CameraHelpData) {
@@ -44,6 +50,22 @@ describe('CameraHelp', () => {
     expect(el.querySelector('[data-testid="camera-help-steps"]')).toBeNull();
   });
 
+  it('after a failed retry: says the camera is still blocked and shows the steps, even when the browser would ask', async () => {
+    const { el } = await open({ platform: 'android', permission: 'prompt', stillBlocked: true });
+    const line = el.querySelector('[data-testid="camera-help-still-blocked"]')!;
+    expect(line.textContent?.trim()).toBe(
+      'The browser still blocks the camera. Change the permission with the steps below, then try again.',
+    );
+    expect(line.id).toBe(STILL_BLOCKED_ID);
+    expect(el.querySelectorAll('[data-testid="camera-help-steps"] li')).toHaveLength(3);
+    expect(el.querySelector('[data-testid="camera-help-prompt"]')).toBeNull();
+  });
+
+  it('without a failed retry, no still-blocked line', async () => {
+    const { el } = await open({ platform: 'desktop', permission: 'denied' });
+    expect(el.querySelector('[data-testid="camera-help-still-blocked"]')).toBeNull();
+  });
+
   it('"Try again" has the first focus and closes with the retry; "Close" closes without it', async () => {
     const { ref, el } = await open({ platform: 'desktop', permission: 'unknown' });
     const buttons = [...el.querySelectorAll('button')];
@@ -73,6 +95,7 @@ describe('CameraHelp', () => {
         }
         expect((help['system'] as Record<string, string>)[platform]).toBeTruthy();
       }
+      expect(help['stillBlocked'], lang).toBeTruthy();
       const text = JSON.stringify(help);
       expect(text).not.toMatch(/\b(jego|jej|his|her)\b/i);
     }

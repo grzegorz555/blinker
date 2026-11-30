@@ -32,7 +32,8 @@ alone. Everything else stays as it is: the counting machine of specs 006–009 d
   size; errors (no permission, no camera) are said in text and the buttons keep working. Without permission the
   status is a button that opens the steps to allow the camera on this device (Android, iPhone or iPad, a computer) and
   "Spróbuj ponownie" (Try again); allowed in the settings while Blinker is open, the camera starts again by itself (the
-  author, 2026-11-29).
+  author, 2026-11-29). When the retry is refused again (the browser still blocks it, so nothing visible happened), the
+  help opens again with the steps and says the camera is still blocked (the author, 2026-11-30).
 - **R5. Rear camera.** "Kamera" (Camera): "przednia" (front) or "tylna" (rear), for a caregiver holding the phone
   towards him (setup 2 of the vision); the preview is mirrored only for the front camera.
 - **R6. Privacy.** As in specs 010–011: the picture stays in the worker, nothing is saved or sent.
