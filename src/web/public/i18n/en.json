@@ -324,7 +324,7 @@
     },
     "diagnostics": {
       "title": "Camera diagnostics",
-      "help": "Check how the phone tracks the face: blinks, head movement, analysis speed.",
+      "help": "Check how the device tracks the face: blinks, head movement, analysis speed.",
       "open": "Open diagnostics"
     },
     "camera": {
@@ -336,12 +336,12 @@
       "signalSound": "A sound for each signal",
       "signalSoundHint": "A short sound when Blinker recognizes a signal from the camera.",
       "facing": "Which camera",
-      "facingUser": "Front (the phone facing the face)",
-      "facingEnvironment": "Rear (a caregiver holds the phone)"
+      "facingUser": "Front (the screen facing the face)",
+      "facingEnvironment": "Rear (a caregiver holds the device)"
     },
     "backup": {
       "title": "Backup file",
-      "help": "A backup file moves the calibration, settings and boards to another phone or browser. Save one after each calibration.",
+      "help": "A backup file moves the calibration, settings and boards to another device or browser. Save one after each calibration.",
       "includeHistory": "Include the sentence history",
       "save": "Save a backup",
       "restore": "Restore a backup",
@@ -501,7 +501,7 @@
     "stepOf": "Step {{n}} of {{total}}",
     "intro": {
       "what": "Blinker learns the signals: a strong blink, a look at the hand, a nod, a head shake and head right. A few short steps, about 2 minutes. No step has a time limit.",
-      "setup": "Place the phone as for talking: on a stand, facing the face, in ordinary light."
+      "setup": "Place the device as for talking: on a stand, facing the face, in ordinary light."
     },
     "camera": {
       "ask": "The browser asks for the camera. Choose “Allow”."
@@ -548,7 +548,7 @@
       }
     },
     "faceYes": "Face in view",
-    "faceNo": "No face in view: move the phone or improve the light",
+    "faceNo": "No face in view: adjust the device or the light",
     "detected": "Detected {{n}} of {{k}}",
     "learnt": "Learnt",
     "notLearnt": "Not learnt",

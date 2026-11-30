@@ -32,7 +32,7 @@ after the first visit, and no picture of the face is ever sent or kept.
 5. Kalibracja (Calibration): go through the steps once together, at a comfortable pace (about 2 minutes), then
    "Zapisz kalibrację" (Save the calibration). Until then Blinker uses default thresholds and shows a hint to
    calibrate.
-6. Put the phone on a stand, facing the face as for talking, with the face well lit.
+6. Put the device on a stand, facing the face as for talking, with the face well lit.
 
 # The signals
 
@@ -90,9 +90,9 @@ asks it aloud and shows it above the board: "Zmień pozycję?" (Change my positi
 | The camera does not start | "Bez zgody" (No permission): tap it for help. If the browser can ask again, press "Spróbuj ponownie" (Try again) and choose "Zezwól" (Allow). If it blocks the camera, follow the steps on this device; the camera starts by itself once allowed, otherwise reload the page (in the installed app: close Blinker and open it again). Otherwise close other apps that use the camera; "Kamera" (Camera) in Liczenie (Counting) starts it again. |
 | A wrong letter | A shake removes it; "Cofnij literę" (Undo letter) does the same by tap. Nothing is said aloud without a confirmation. |
 | Start over on this device | Ustawienia (Settings) → "Usuń wszystkie dane" (Delete all data), after a confirmation. |
-| A new phone, or the browser data was cleared | On the old device: Ustawienia (Settings) → "Zapisz kopię" (Save a backup). On the new one: "Wczytaj kopię" (Restore a backup) with that file. Save a backup after each calibration. |
+| A new device, or the browser data was cleared | On the old device: Ustawienia (Settings) → "Zapisz kopię" (Save a backup). On the new one: "Wczytaj kopię" (Restore a backup) with that file. Save a backup after each calibration. |
 
-The camera is used only while Blinker is on screen: it stops when you switch apps or lock the phone and starts again
+The camera is used only while Blinker is on screen: it stops when you switch apps or lock the screen and starts again
 when you come back.
 
 # Privacy
