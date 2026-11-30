@@ -79,11 +79,12 @@ files, generated from the tokens by `npm run icons`.
 One shell on every page (R12): a small top app bar, and the same navigation in the same order (SC 3.2.3) with the
 current page marked by `aria-current="page"`:
 
-**Liczenie** (Counting) · **Zdania** (Sentences) · **Tablice** (Boards) · **Kalibracja** (Calibration) · **Ustawienia** (Settings)
+**Liczenie** (Counting) · **Zdania** (Sentences) · **Tablice** (Boards) · **Kalibracja** (Calibration) · **Ustawienia** (Settings) · **Info** (O Blinkerze, About Blinker)
 
 In the app Kalibracja (Calibration) joined the navigation in spec 011 (stage 4), between Tablice (Boards) and
 Ustawienia (Settings). Before that (spec 007) the
-navigation has four items. The shell is exactly the viewport high and only the main area scrolls, so nothing slides
+navigation has four items. Info (O Blinkerze, About Blinker) joined last on 2026-11-30, in place of an (i) beside
+the title of Liczenie (Counting); on a phone each bar column is as wide as its label at least, and the rest is shared. The shell is exactly the viewport high and only the main area scrolls, so nothing slides
 under the navigation bar; the skip link appears in the top app bar over the page title.
 
 - Below 600 px: an M3 **navigation bar** at the bottom (icons with labels, 44 px targets, safe-area padding).

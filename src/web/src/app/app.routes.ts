@@ -8,7 +8,7 @@ export const routes: Routes = [
     path: '',
     pathMatch: 'full',
     title: 'titles.counting',
-    data: { heading: 'nav.counting', fit: true, about: true } satisfies ShellData,
+    data: { heading: 'nav.counting', fit: true } satisfies ShellData,
     loadComponent: () => import('./features/counting/counting-page').then((m) => m.CountingPage),
   },
   {
@@ -36,6 +36,13 @@ export const routes: Routes = [
     data: { heading: 'nav.calibration' } satisfies ShellData,
     loadComponent: () =>
       import('./features/calibration/calibration-page').then((m) => m.CalibrationPage),
+  },
+  {
+    // O Blinkerze (About Blinker): what Blinker is for, the last tab (the author, 2026-11-30).
+    path: 'about',
+    title: 'titles.about',
+    data: { heading: 'about.title' } satisfies ShellData,
+    loadComponent: () => import('./features/about/about-page').then((m) => m.AboutPage),
   },
   {
     // Spec 010: the face-tracking spike, linked from Ustawienia (Settings), not from the navigation.

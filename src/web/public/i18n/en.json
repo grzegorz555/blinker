@@ -12,7 +12,8 @@
     "boards": "Boards · Blinker",
     "settings": "Settings · Blinker",
     "diagnostics": "Diagnostics · Blinker",
-    "calibration": "Calibration · Blinker"
+    "calibration": "Calibration · Blinker",
+    "about": "About Blinker · Blinker"
   },
   "notFound": {
     "heading": "Page not found",
@@ -144,7 +145,6 @@
     "close": "Close"
   },
   "about": {
-    "open": "About Blinker",
     "title": "About Blinker",
     "intro": "Blinker helps a person who communicates with blinks and head movements to talk. It takes the place of a paper letter board: the camera watches the face, Blinker counts the signals, picks a letter and says it aloud.",
     "howTitle": "How it works",
@@ -159,7 +159,9 @@
     },
     "privacyTitle": "Privacy",
     "privacy": "Everything stays on this device. The camera picture is never sent or saved anywhere.",
-    "more": "Calibration teaches Blinker the signals; Settings change the pace, the sounds and the camera."
+    "more": "Calibration teaches Blinker the signals; Settings change the pace, the sounds and the camera.",
+    "toCalibration": "Go to Calibration",
+    "toSettings": "Go to Settings"
   },
   "nav": {
     "label": "Main menu",
@@ -167,7 +169,8 @@
     "sentences": "Sentences",
     "boards": "Boards",
     "settings": "Settings",
-    "calibration": "Calibration"
+    "calibration": "Calibration",
+    "about": "About"
   },
   "sentences": {
     "empty": "No sentences yet. Sentences read aloud on Counting appear here.",

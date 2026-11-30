@@ -10,11 +10,12 @@ import { TranslocoPipe } from '@jsverse/transloco';
 export interface NavItem {
   readonly path: string;
   readonly label: string;
-  readonly icon: 'board' | 'sentences' | 'boards' | 'calibration' | 'settings';
+  readonly icon: 'board' | 'sentences' | 'boards' | 'calibration' | 'settings' | 'about';
 }
 
 /**
- * The same items in the same order on every page (SC 3.2.3). Kalibracja (Calibration) joins in stage 4 (spec 007, R2).
+ * The same items in the same order on every page (SC 3.2.3). Kalibracja (Calibration) joins in stage 4 (spec 007, R2);
+ * O Blinkerze (About Blinker) is the last one, with the short label Info (the author, 2026-11-30).
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/', label: 'nav.counting', icon: 'board' },
@@ -22,6 +23,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { path: '/boards', label: 'nav.boards', icon: 'boards' },
   { path: '/calibration', label: 'nav.calibration', icon: 'calibration' },
   { path: '/settings', label: 'nav.settings', icon: 'settings' },
+  { path: '/about', label: 'nav.about', icon: 'about' },
 ];
 
 /**
@@ -84,6 +86,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
                       <svg:circle class="fill" cx="15" cy="6" r="2" />
                       <svg:circle class="fill" cx="9" cy="12" r="2" />
                       <svg:circle class="fill" cx="17" cy="18" r="2" />
+                    }
+                    @case ('about') {
+                      <svg:circle class="fill" cx="12" cy="12" r="9" />
+                      <svg:path class="cutout" d="M12 11v6M12 7.5v.01" />
                     }
                   }
                 </svg>

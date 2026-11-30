@@ -25,11 +25,12 @@ word prediction (spec [016](docs/specs/016-word-prediction/spec.md), paused afte
 
 | Tab | What it is for |
 | --- | --- |
-| Liczenie (Counting) | The main screen: his board, the sentence above it, the camera status and "Pauza" (Pause); the (i) beside the title explains what Blinker is for. His signals: a strong blink = +1, a glance at his hand = +5, a nod = space, a shake = undo, head right = read aloud. |
+| Liczenie (Counting) | The main screen: his board, the sentence above it, the camera status and "Pauza" (Pause). His signals: a strong blink = +1, a glance at his hand = +5, a nod = space, a shake = undo, head right = read aloud. |
 | Zdania (Sentences) | Every sentence read aloud, by day; say again, delete; his favorite phrases (spec 019). |
 | Tablice (Boards) | His built-in board or an imported `.json` board, checked on the device. |
 | Kalibracja (Calibration) | A short wizard that learns his signals; only numbers are saved. |
 | Ustawienia (Settings) | Timings, voice, camera, hints, language and theme, history, "Usuń wszystkie dane" (Delete all data); links to Diagnostyka (Diagnostics). |
+| Info (O Blinkerze, About Blinker) | The last tab: what Blinker is for, how counting works, the five signals and privacy. |
 
 What was built and when: [docs/log.md](docs/log.md) and the [specs](docs/specs/index.md); the stage plan:
 [docs/backlog.md](docs/backlog.md).

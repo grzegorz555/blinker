@@ -53,12 +53,13 @@ saw. A rising three-note chime means the column is taken: the row can be given n
 
 | Tab | What it is for |
 | --- | --- |
-| **Liczenie (Counting)** | The main screen: the board, the sentence in big letters above it, a short status line with the prompt and the count. The chip at the top says whether the camera sees the face. "Kamera" (Camera) turns the camera off and on by hand, "Pauza" (Pause) stops counting. Buttons below the board: "Cofnij literę" (Undo letter), "Spacja" (Space), "Wyczyść" (Clear, asks first), "Przeczytaj" (Read aloud). A tap on a letter adds it at once. The (i) beside the title explains what Blinker is for. |
+| **Liczenie (Counting)** | The main screen: the board, the sentence in big letters above it, a short status line with the prompt and the count. The chip at the top says whether the camera sees the face. "Kamera" (Camera) turns the camera off and on by hand, "Pauza" (Pause) stops counting. Buttons below the board: "Cofnij literę" (Undo letter), "Spacja" (Space), "Wyczyść" (Clear, asks first), "Przeczytaj" (Read aloud). A tap on a letter adds it at once. |
 | **Zdania (Sentences)** | Every sentence read aloud, grouped by day. "Powiedz jeszcze raz" (Say again) repeats one; you can delete one or all. The history can be turned off in the settings. "Ulubione zwroty" (Favorite phrases): frequent phrases, typed or added from the history with the star; move them with "W górę" (Up) and "W dół" (Down). |
 | **Tablice (Boards)** | The built-in board, or a board imported from a `.json` file (checked on the device; errors are shown in text). Preview and delete. |
 | **Kalibracja (Calibration)** | A step-by-step wizard that learns the signals: at rest, strong blinks, the hand, a nod, a shake, head right. Each step is said aloud and shows "Wykryto n z k" (Detected n of k). Only numbers are saved, never a picture. |
 | **Ustawienia (Settings)** | The pause before the next step, the nod confirmation, the chime before the row, spoken questions, signal buttons and keyboard shortcuts, hints, speech rate and voice, the camera (on or off, preview, a tone per signal, front or rear), language and theme, "Ulubione zwroty" (Favorite phrases, off by default), the sentence history, "Kopia w pliku" (Backup file), and "Usuń wszystkie dane" (Delete all data). Diagnostyka (Diagnostics) is linked from here. |
 | **Diagnostyka (Diagnostics)** | For checking and tuning: live eye values and head angles, frames per second, the signals Blinker detects. "Kopiuj wyniki" (Copy the results) copies a text summary (numbers only). |
+| **Info (O Blinkerze, About Blinker)** | The last tab: what Blinker is for, how counting works (the column, then the row), the five signals and privacy, with links to Kalibracja (Calibration) and Ustawienia (Settings). |
 
 On a phone the tabs are at the bottom; on a wider screen they are on the left. The current tab has a filled icon and a bold label.
 

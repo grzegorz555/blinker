@@ -12,7 +12,8 @@
     "boards": "Tablice · Blinker",
     "settings": "Ustawienia · Blinker",
     "diagnostics": "Diagnostyka · Blinker",
-    "calibration": "Kalibracja · Blinker"
+    "calibration": "Kalibracja · Blinker",
+    "about": "O Blinkerze · Blinker"
   },
   "notFound": {
     "heading": "Nie znaleziono strony",
@@ -144,7 +145,6 @@
     "close": "Zamknij"
   },
   "about": {
-    "open": "O Blinkerze",
     "title": "O Blinkerze",
     "intro": "Blinker pomaga rozmawiać osobie, która porozumiewa się mrugnięciami i ruchami głowy. Zastępuje papierową tablicę z literami: kamera patrzy na twarz, Blinker liczy sygnały, wybiera literę i mówi ją na głos.",
     "howTitle": "Jak to działa",
@@ -159,7 +159,9 @@
     },
     "privacyTitle": "Prywatność",
     "privacy": "Wszystko zostaje na tym urządzeniu. Obraz z kamery nie jest nigdzie wysyłany ani zapisywany.",
-    "more": "Kalibracja uczy Blinkera sygnałów, a w Ustawieniach zmienisz tempo, dźwięki i kamerę."
+    "more": "Kalibracja uczy Blinkera sygnałów, a w Ustawieniach zmienisz tempo, dźwięki i kamerę.",
+    "toCalibration": "Przejdź do Kalibracji",
+    "toSettings": "Przejdź do Ustawień"
   },
   "nav": {
     "label": "Menu główne",
@@ -167,7 +169,8 @@
     "sentences": "Zdania",
     "boards": "Tablice",
     "settings": "Ustawienia",
-    "calibration": "Kalibracja"
+    "calibration": "Kalibracja",
+    "about": "Info"
   },
   "sentences": {
     "empty": "Nie ma jeszcze zdań. Zdania przeczytane na głos w Liczeniu pojawią się tutaj.",
