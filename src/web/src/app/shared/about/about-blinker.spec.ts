@@ -2,6 +2,7 @@
 import { TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { translocoTesting } from '../../../testing/transloco';
+import { DIALOG_MOTION } from '../dialog-motion';
 import { AboutButton } from './about-blinker';
 
 describe('AboutButton and AboutDialog', () => {
@@ -60,6 +61,14 @@ describe('AboutButton and AboutDialog', () => {
     buttons[0]!.click();
     await new Promise((r) => setTimeout(r, 300));
     expect(dialog()).toBeNull();
+  });
+
+  it('opens with the shared dialog motion, so the backdrop fades out with it (#81)', async () => {
+    const { button } = await render();
+    const spy = vi.spyOn(TestBed.inject(MatDialog), 'open');
+    button.click();
+    await vi.waitFor(() => expect(spy).toHaveBeenCalled());
+    expect(spy.mock.calls[0]![1]).toMatchObject(DIALOG_MOTION);
   });
 
   it('uses no pronouns for the person in either language (more than one user, the author 2026-11-28)', async () => {

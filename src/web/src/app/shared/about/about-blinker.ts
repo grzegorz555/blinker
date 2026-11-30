@@ -4,6 +4,7 @@
 // are loaded only on the first press, and the initial bundle stays small (https://angular.dev/guide/performance).
 import { Component, ElementRef, Injector, inject, viewChild } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
+import { DIALOG_MOTION } from '../dialog-motion';
 
 /** The (i) beside the page title: an icon with a full accessible name, on a filled circle so it stands out. */
 @Component({
@@ -99,6 +100,8 @@ export class AboutButton {
       import('./about-dialog'),
     ]);
     this.injector.get(MatDialog).open(AboutDialog, {
+      // The backdrop fade must end before Material removes the overlay (#81), like every other dialog.
+      ...DIALOG_MOTION,
       autoFocus: 'first-tabbable',
       // The element itself, not the focus at open time: Safari does not focus a button on click.
       restoreFocus: this.trigger().nativeElement,
