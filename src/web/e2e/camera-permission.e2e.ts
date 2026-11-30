@@ -55,7 +55,10 @@ test('"Bez zgody" (No permission) opens the steps for this device; axe passes; E
     'iphone-webkit': 'Safari',
   }[testInfo.project.name]!;
   await expect(steps.first()).toContainText(first);
-  await expect(dialog.getByRole('button', { name: 'Spróbuj ponownie' })).toBeFocused();
+  // Blocked: the browser cannot ask again, so only the steps, the reload hint and "Zamknij" (Close).
+  await expect(dialog.getByTestId('camera-help-reload')).toContainText('odśwież stronę');
+  await expect(dialog.getByRole('button', { name: 'Spróbuj ponownie' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Zamknij' })).toBeFocused();
   await expectNoA11yViolations(page);
 
   await page.keyboard.press('Escape');
@@ -63,14 +66,27 @@ test('"Bez zgody" (No permission) opens the steps for this device; axe passes; E
   await expect(open).toBeFocused();
 });
 
-test('"Spróbuj ponownie" (Try again) asks for the camera again', async ({ page }) => {
+test('"Spróbuj ponownie" (Try again) asks again; refused, the help returns with only the steps and "Zamknij" (Close)', async ({
+  page,
+}) => {
+  // The browser would ask again ("prompt"), but the person refuses once more.
+  await page.addInitScript(() => {
+    (window as unknown as { camStatus: { state: string } }).camStatus.state = 'prompt';
+  });
   await page.goto('/');
   await page.getByRole('button', { name: /^Bez zgody/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Jak włączyć kamerę' });
+  await expect(dialog.getByTestId('camera-help-prompt')).toBeVisible();
   const before = await page.evaluate(() => (window as unknown as { gumCalls: number }).gumCalls);
-  await page.getByRole('button', { name: 'Spróbuj ponownie' }).click();
+  await dialog.getByRole('button', { name: 'Spróbuj ponownie' }).click();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { gumCalls: number }).gumCalls))
     .toBeGreaterThan(before);
+  await expect(dialog.getByTestId('camera-help-still-blocked')).toBeVisible();
+  await expect(dialog.getByTestId('camera-help-steps').getByRole('listitem')).toHaveCount(3);
+  await expect(dialog.getByRole('button', { name: 'Spróbuj ponownie' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Zamknij' })).toBeFocused();
+  await expectNoA11yViolations(page);
 });
 
 test('allowed in the browser settings while open, the camera starts again by itself', async ({

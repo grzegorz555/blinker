@@ -1,6 +1,8 @@
 // Spec 012, R4: how to allow the camera when the browser blocks it (the author, 2026-11-29: "Bez zgody" (No
 // permission) should say what to do). The steps depend on the platform; when the browser would simply ask again
-// ("prompt"), one line and "Spróbuj ponownie" (Try again) are enough.
+// ("prompt"), one line and "Spróbuj ponownie" (Try again) are enough. When it cannot ask again ("denied", or a retry
+// that failed), a retry would change nothing (the author, 2026-11-30): only the steps, the reload hint and "Zamknij"
+// (Close).
 import { Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import {
@@ -56,16 +58,23 @@ export const HELP_STEPS = [1, 2, 3] as const;
             <li>{{ 'counting.camera.help.' + data.platform + '.' + step | transloco }}</li>
           }
         </ol>
+        <p data-testid="camera-help-reload">{{ 'counting.camera.help.reload' | transloco }}</p>
         <p>{{ 'counting.camera.help.system.' + data.platform | transloco }}</p>
       }
     </mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button matButton type="button" mat-dialog-close>
-        {{ 'counting.camera.help.close' | transloco }}
-      </button>
-      <button matButton="filled" type="button" [mat-dialog-close]="retry" cdkFocusInitial>
-        {{ 'counting.camera.help.retry' | transloco }}
-      </button>
+      @if (canRetry) {
+        <button matButton type="button" mat-dialog-close>
+          {{ 'counting.camera.help.close' | transloco }}
+        </button>
+        <button matButton="filled" type="button" [mat-dialog-close]="retry" cdkFocusInitial>
+          {{ 'counting.camera.help.retry' | transloco }}
+        </button>
+      } @else {
+        <button matButton="filled" type="button" mat-dialog-close cdkFocusInitial>
+          {{ 'counting.camera.help.close' | transloco }}
+        </button>
+      }
     </mat-dialog-actions>
   `,
   styles: `
@@ -91,4 +100,13 @@ export class CameraHelp {
   protected readonly steps = HELP_STEPS;
   protected readonly retry = RETRY;
   protected readonly stillBlockedId = STILL_BLOCKED_ID;
+  protected readonly canRetry = canRetry(this.data);
+}
+
+/**
+ * Whether "Spróbuj ponownie" (Try again) can change anything: the browser asks again ("prompt"), or it cannot say
+ * ("unknown", Firefox), where one retry shows the answer. Blocked ("denied") or a retry that just failed: no.
+ */
+export function canRetry(data: CameraHelpData): boolean {
+  return !data.stillBlocked && (data.permission === 'prompt' || data.permission === 'unknown');
 }

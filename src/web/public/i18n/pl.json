@@ -113,21 +113,22 @@
         "prompt": "Naciśnij „Spróbuj ponownie”: przeglądarka zapyta o kamerę jeszcze raz. Wybierz wtedy „Zezwól”.",
         "retry": "Spróbuj ponownie",
         "close": "Zamknij",
-        "stillBlocked": "Przeglądarka nadal blokuje kamerę. Zmień zgodę według kroków poniżej i spróbuj ponownie.",
+        "stillBlocked": "Przeglądarka nadal blokuje kamerę i nie zapyta o nią ponownie. Zmień zgodę według kroków poniżej.",
+        "reload": "Jeśli kamera nie włączy się sama, odśwież stronę. W zainstalowanej aplikacji zamknij Blinkera i otwórz go ponownie.",
         "android": {
           "1": "W Chrome otwórz menu ⋮, potem Ustawienia → Ustawienia witryn → Kamera.",
           "2": "Znajdź adres Blinkera na liście zablokowanych i wybierz „Zezwól”.",
-          "3": "Wróć tutaj i naciśnij „Spróbuj ponownie”. Kamera włączy się też sama, gdy zgoda wróci."
+          "3": "Wróć do Blinkera. Kamera włączy się sama, gdy zgoda wróci."
         },
         "ios": {
           "1": "Otwórz Ustawienia iPhone’a lub iPada → Aplikacje → Safari → Kamera (w starszym iOS: Ustawienia → Safari → Kamera).",
           "2": "Wybierz „Pytaj” albo „Pozwalaj”.",
-          "3": "Wróć tutaj i naciśnij „Spróbuj ponownie”. Jeśli to nie wystarczy, zamknij Blinkera i otwórz go ponownie."
+          "3": "Wróć do Blinkera."
         },
         "desktop": {
           "1": "Kliknij ikonę ustawień strony po lewej stronie adresu.",
           "2": "Przy „Kamera” wybierz „Zezwól”.",
-          "3": "Naciśnij „Spróbuj ponownie” albo odśwież stronę."
+          "3": "Wróć do karty z Blinkerem."
         },
         "system": {
           "android": "Nadal nic? W ustawieniach telefonu sprawdź, czy Chrome ma dostęp do aparatu.",
