@@ -92,6 +92,7 @@ const pages = [
   { name: 'Boards', path: '/boards', title: 'Boards · Blinker' },
   { name: 'Calibration', path: '/calibration', title: 'Calibration · Blinker' },
   { name: 'Settings', path: '/settings', title: 'Settings · Blinker' },
+  { name: 'About Blinker', nav: 'About', path: '/about', title: 'About Blinker · Blinker' },
 ] as const;
 
 test.describe('navigation bar and rail (spec 007, R2)', () => {
@@ -131,17 +132,19 @@ test.describe('navigation bar and rail (spec 007, R2)', () => {
     });
   }
 
-  test('the same five links in the same order on every page, the current one marked', async ({
+  test('the same six links in the same order on every page, the current one marked', async ({
     page,
   }) => {
-    for (const { name, path, title } of pages) {
+    for (const page_ of pages) {
+      const { name, path, title } = page_;
+      const label = 'nav' in page_ ? page_.nav : name;
       await page.goto(path);
       await expect(page).toHaveTitle(title);
       await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
       const links = page.getByRole('navigation', { name: 'Main menu' }).getByRole('link');
-      await expect(links).toHaveText(pages.map((p) => p.name));
+      await expect(links).toHaveText(pages.map((p) => ('nav' in p ? p.nav : p.name)));
       await expect(page.locator('[aria-current="page"]')).toHaveCount(1);
-      await expect(links.filter({ hasText: name })).toHaveAttribute('aria-current', 'page');
+      await expect(links.filter({ hasText: label })).toHaveAttribute('aria-current', 'page');
     }
   });
 

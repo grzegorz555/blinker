@@ -13,7 +13,7 @@ describe('App shell (spec 007, R2)', () => {
       imports: [App, translocoTesting()],
       providers: [
         provideRouter([
-          { path: '', component: Page, data: { heading: 'nav.counting', fit: true, about: true } },
+          { path: '', component: Page, data: { heading: 'nav.counting', fit: true } },
           { path: 'settings', component: Page, data: { heading: 'nav.settings' } },
         ]),
       ],
@@ -42,12 +42,9 @@ describe('App shell (spec 007, R2)', () => {
     expect(root.querySelector('.shell')?.classList).toContain('shell-fit');
   });
 
-  it('shows the (i) beside the heading only on a route that asks for it', async () => {
-    const { fixture, root, router } = await render();
-    expect(root.querySelector('.shell-heading [data-testid="about-open"]')).not.toBeNull();
-    await router.navigateByUrl('/settings');
-    await fixture.whenStable();
-    expect(root.querySelector('[data-testid="about-open"]')).toBeNull();
+  it('has no (i) beside the heading: O Blinkerze (About Blinker) is a tab now (the author, 2026-11-30)', async () => {
+    const { root } = await render();
+    expect(root.querySelector('header button')).toBeNull();
   });
 
   it('renders the skip link as the first focusable element, pointing at main', async () => {

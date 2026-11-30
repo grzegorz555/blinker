@@ -43,30 +43,6 @@
     gap: 0.5rem;
     padding-inline: max(0.5rem, env(safe-area-inset-left)) max(0.5rem, env(safe-area-inset-right));
   }
-
-  /* Room for the (i) beside the title on a phone (the author, 2026-11-29). */
-  .shell-fit .shell-title {
-    font-size: 1.125rem;
-  }
-}
-
-/* The title and the (i) beside it. */
-.shell-heading {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-/* The focused skip link covers the title and the (i) beside it; the (i) steps out while it shows, so the two never
-   overlap as targets (SC 2.5.8, docs/knowledge/skip-link-must-not-overlap.md). Tab moves on to the (i). */
-.shell-top:has(> a:focus) app-about-button {
-  visibility: hidden;
-}
-
-/* With the (i) the title keeps its width; the camera chip wraps instead (spec 014). */
-.shell-heading.with-about {
-  flex: none;
 }
 
 /* M3 title large. Focused after navigation (tabindex="-1"), so no focus ring on it. */
