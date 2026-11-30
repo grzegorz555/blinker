@@ -45,6 +45,7 @@ Source: the Angular Style Guide (https://angular.dev/style-guide) and the best p
 - Never build class names dynamically (`'bg-' + color`); map state to full class names instead.
 - State styling: ARIA or `data-*` attribute variants first (`aria-selected:`, `data-active:`), then `[class.x]`, with one class per binding.
 - Every enabled control shows the pointer for a mouse. Tailwind 4 gives buttons the default arrow, so a global rule in `src/styles.css` sets `cursor: pointer` on enabled buttons, ARIA controls, `summary`, `select` and input labels; don't repeat it per component (`e2e/pointer-cursor.e2e.ts`).
+- Every enabled control shows a **hover and a pressed state** for a mouse: an [M3 state layer](https://m3.material.io/foundations/interaction/states/state-layers) (8 % hover, 10–12 % pressed) or a fill change, hover only under `@media (hover: hover)`. Material components have it from their tokens; a **focused** Material button or switch adds the hover to its focus layer (global rules in `src/styles.css`), because a dialog focuses its first button and a switch keeps the focus after a click. `e2e/hover-states.e2e.ts` hovers and presses every control on every page, in the dialogs and in a toast, also focused.
 
 # Mobile first
 - Base styles target a phone; `sm:`, `md:` and `lg:` only extend the layout. Check the views at 360, 390, 768 and 1280 px, in **both portrait and landscape**: a phone on a stand is often in landscape.

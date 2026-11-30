@@ -79,3 +79,27 @@
 .count-actions .action:active {
   background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 0 0);
 }
+
+/* A focused Material button still answers the mouse (the author, 2026-11-30: no hover on "Spróbuj ponownie" (Try
+   again)). A dialog focuses its first button when it opens (cdkFocusInitial), and Material then keeps the focus state
+   layer (12 %) on it; its hover rule (8 %) comes earlier in the cascade, so the hover changed nothing. Hovered and
+   focused, the layer adds both, and the focus stays visible. Material's own system tokens, so a theme change follows:
+   https://material.angular.dev/guide/system-variables */
+@media (hover: hover) {
+  .mat-mdc-button-base:is(.cdk-program-focused, .cdk-keyboard-focused):hover
+    > .mat-mdc-button-persistent-ripple::before {
+    opacity: calc(
+      var(--mat-sys-focus-state-layer-opacity) + var(--mat-sys-hover-state-layer-opacity)
+    );
+  }
+}
+
+/* The same for every switch: Material shows its hover only `:not(:focus)`, and a switch keeps the focus after a click,
+   so the next hover showed nothing. Hovered and focused, the layer adds both. */
+@media (hover: hover) {
+  .mdc-switch:enabled:focus:hover:not(:active) .mdc-switch__ripple::after {
+    opacity: calc(
+      var(--mat-sys-focus-state-layer-opacity) + var(--mat-sys-hover-state-layer-opacity)
+    );
+  }
+}
