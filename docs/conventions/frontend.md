@@ -30,6 +30,9 @@ Source: the Angular Style Guide (https://angular.dev/style-guide) and the best p
   styled with the tokens in a component CSS file; Tailwind utilities for page layout.
 - No icon font and no `MatIconRegistry`: icons are inline SVG with `aria-hidden="true"` next to a visible label.
 - A destructive action goes through `ConfirmService` (`shared/confirm-dialog`): "Anuluj" (Cancel) first.
+- Every `MatDialog.open` spreads `...DIALOG_MOTION` (`shared/dialog-motion.ts`), so the dialog and its backdrop
+  fade out together; `scripts/dialog-motion.test.mjs` fails on a dialog without it. Not a global
+  `MAT_DIALOG_DEFAULT_OPTIONS`: that import puts all of `@angular/material/dialog` in the initial bundle.
 - A success is confirmed with `ToastService.show(key, params, action?)` (`shared/toast`, an M3 snack bar, spec 018),
   never with a bare `MatSnackBar`: our service owns the timing, the placement and the single announcement. Deleting
   one item offers `{ label: 'toast.undo', run }`, where `run` puts back exactly what was deleted. No toasts in
