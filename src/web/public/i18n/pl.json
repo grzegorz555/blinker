@@ -324,7 +324,7 @@
     },
     "diagnostics": {
       "title": "Diagnostyka kamery",
-      "help": "Sprawdź, jak telefon śledzi twarz: mrugnięcia, ruch głowy, szybkość analizy.",
+      "help": "Sprawdź, jak urządzenie śledzi twarz: mrugnięcia, ruch głowy, szybkość analizy.",
       "open": "Otwórz diagnostykę"
     },
     "camera": {
@@ -336,12 +336,12 @@
       "signalSound": "Dźwięk przy sygnale",
       "signalSoundHint": "Krótki dźwięk, gdy Blinker rozpozna sygnał z kamery.",
       "facing": "Która kamera",
-      "facingUser": "Przednia (telefon na wprost twarzy)",
-      "facingEnvironment": "Tylna (opiekun trzyma telefon)"
+      "facingUser": "Przednia (ekran na wprost twarzy)",
+      "facingEnvironment": "Tylna (opiekun trzyma urządzenie)"
     },
     "backup": {
       "title": "Kopia w pliku",
-      "help": "Kopia w pliku przenosi kalibrację, ustawienia i tablice na inny telefon albo przeglądarkę. Zapisz ją po każdej kalibracji.",
+      "help": "Kopia w pliku przenosi kalibrację, ustawienia i tablice na inne urządzenie albo przeglądarkę. Zapisz ją po każdej kalibracji.",
       "includeHistory": "Dołącz historię zdań",
       "save": "Zapisz kopię",
       "restore": "Wczytaj kopię",
@@ -501,7 +501,7 @@
     "stepOf": "Krok {{n}} z {{total}}",
     "intro": {
       "what": "Blinker poznaje sygnały: mocne mrugnięcie, spojrzenie na rękę, skinienie, kręcenie głową i głowę w prawo. To kilka krótkich kroków, razem około 2 minut. Żaden krok nie ma limitu czasu.",
-      "setup": "Ustaw telefon tak jak do rozmowy: na statywie, na wprost twarzy, w zwykłym świetle."
+      "setup": "Ustaw urządzenie tak jak do rozmowy: na statywie, na wprost twarzy, w zwykłym świetle."
     },
     "camera": {
       "ask": "Przeglądarka pyta o dostęp do kamery. Wybierz „Zezwól”."
@@ -548,7 +548,7 @@
       }
     },
     "faceYes": "Twarz w kadrze",
-    "faceNo": "Nie widzę twarzy: popraw telefon albo światło",
+    "faceNo": "Nie widzę twarzy: popraw ustawienie urządzenia albo światło",
     "detected": "Wykryto {{n}} z {{k}}",
     "learnt": "Zapamiętano",
     "notLearnt": "Nie zapamiętano",
