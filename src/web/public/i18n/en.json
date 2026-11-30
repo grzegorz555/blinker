@@ -114,21 +114,22 @@
         "prompt": "Press \"Try again\": the browser asks for the camera once more. Then choose \"Allow\".",
         "retry": "Try again",
         "close": "Close",
-        "stillBlocked": "The browser still blocks the camera. Change the permission with the steps below, then try again.",
+        "stillBlocked": "The browser still blocks the camera and will not ask again. Change the permission with the steps below.",
+        "reload": "If the camera does not start by itself, reload the page. In the installed app, close Blinker and open it again.",
         "android": {
           "1": "In Chrome, open the ⋮ menu, then Settings → Site settings → Camera.",
           "2": "Find the Blinker address in the blocked list and choose \"Allow\".",
-          "3": "Come back here and press \"Try again\". The camera also starts by itself once it is allowed."
+          "3": "Come back to Blinker. The camera starts by itself once it is allowed."
         },
         "ios": {
           "1": "Open the iPhone or iPad Settings → Apps → Safari → Camera (on older iOS: Settings → Safari → Camera).",
           "2": "Choose \"Ask\" or \"Allow\".",
-          "3": "Come back here and press \"Try again\". If that is not enough, close Blinker and open it again."
+          "3": "Come back to Blinker."
         },
         "desktop": {
           "1": "Click the site settings icon at the left of the address.",
           "2": "Next to \"Camera\", choose \"Allow\".",
-          "3": "Press \"Try again\" or reload the page."
+          "3": "Come back to the Blinker tab."
         },
         "system": {
           "android": "Still nothing? In the phone settings, check that Chrome may use the camera.",

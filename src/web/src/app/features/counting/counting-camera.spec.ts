@@ -181,6 +181,10 @@ describe('CountingPage with the camera (spec 012)', () => {
         ariaDescribedBy: 'camera-help-still-blocked',
         data: { stillBlocked: true },
       });
+      // The browser will not ask again: only the steps and "Close", no second "Try again".
+      expect(
+        [...document.querySelectorAll('app-camera-help button')].map((b) => b.textContent?.trim()),
+      ).toEqual(['Close']);
     });
 
     it('the camera starts: the help does not open again', async () => {
