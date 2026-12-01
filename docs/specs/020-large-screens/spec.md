@@ -49,7 +49,7 @@ Decided by the author (2026-12-01):
   between columns (`break-inside: avoid`). The cards keep their order in the DOM, and the reading order and the Tab
   order go down the first column, then the second, the same order as on a phone (SC 1.3.2, SC 2.4.3).
 - **R4. What spans all columns.** A message about the page as a whole (the store problem, an import error, the empty
-  history line) and a control for the whole page ("Wyczyść wszystko" (Clear all) in Zdania (Sentences)) span all
+  history line) and a control for the whole page ("Usuń historię" (Delete history) in Zdania (Sentences)) span all
   columns (`column-span: all`), in their place in the order.
 - **R5. Diagnostyka (Diagnostics).** The camera bar keeps its `position: sticky` under the top bar and spans the whole
   width. It does not use the class `page`. The page has only two cards and a sticky bar, so it uses a grid with the same breakpoint instead of columns:
@@ -85,8 +85,8 @@ CSS only. Nothing new is loaded, stored or sent.
 - [ ] At 1280×800 and 1440×900 every page is pixel for pixel as before (the page content is 640 px wide).
 - [ ] At 1920×1080 Ustawienia (Settings) shows its groups in 3 columns, none split, in the DOM order down the
       columns; the page is much shorter than 2.3 screens.
-- [ ] At 1920×1080 Tablice (Boards) and Zdania (Sentences) show their cards side by side; the messages and "Wyczyść
-      wszystko" (Clear all) span the width.
+- [ ] At 1920×1080 Tablice (Boards) and Zdania (Sentences) show their cards side by side; the messages and "Usuń
+      historię" (Delete history) span the width.
 - [ ] At 1920×1080 Diagnostyka (Diagnostics) shows Kamera (Camera) beside Odczyty (Readings), and the camera bar stays
       under the top bar while the page scrolls.
 - [ ] At 1920×1080 Kalibracja (Calibration) shows the preview beside the step, larger than 22rem; the intro and result
