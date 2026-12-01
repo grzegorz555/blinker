@@ -70,6 +70,16 @@ describe('SentencesPage favorite phrases (spec 019)', () => {
     return input;
   }
 
+  it('takes the shared page layout; what is not a card is a message or a button (spec 020, R2, R4)', async () => {
+    const { root } = await render();
+    expect(root.classList).toContain('page');
+    // What is not a card spans all columns (styles.css: `.page > :not(section)`): a message or "Wyczyść wszystko"
+    // (Clear all).
+    const others = [...root.children].filter((el) => el.tagName !== 'SECTION');
+    expect(others.length).toBeGreaterThan(0);
+    for (const el of others) expect(['P', 'BUTTON']).toContain(el.tagName);
+  });
+
   it('starts empty and says so; the switch is off', async () => {
     const { root } = await render();
     expect(root.querySelector('[data-testid="phrases-empty"]')).not.toBeNull();

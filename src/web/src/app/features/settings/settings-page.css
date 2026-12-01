@@ -1,10 +1,4 @@
-/* Ustawienia (Settings) (spec 007 R9): groups as M3 filled cards, one column, mobile first. */
-:host {
-  display: grid;
-  max-width: 40rem;
-  gap: 1rem;
-}
-
+/* Ustawienia (Settings) (spec 007 R9): groups as M3 filled cards; the page layout is .page in styles.css (spec 020). */
 .group {
   display: grid;
   justify-items: start;

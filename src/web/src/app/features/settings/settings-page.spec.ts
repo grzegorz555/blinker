@@ -30,6 +30,12 @@ describe('SettingsPage, "Dane na tym urządzeniu" (Data on this device) (spec 01
     return { fixture, root, button, status, confirm, eraseAll, show };
   }
 
+  it('takes the shared page layout: one column, columns from 1600 px (spec 020, R2)', async () => {
+    const { root } = await render(false);
+    expect(root.classList).toContain('page');
+    expect(root.querySelectorAll(':scope > section.group').length).toBeGreaterThan(1);
+  });
+
   it('shows the section before "O aplikacji" (About), with the text and a labelled button', async () => {
     const { root, button } = await render(false);
     const headings = [...root.querySelectorAll('h2')].map((h) => h.textContent?.trim());

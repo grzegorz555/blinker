@@ -30,6 +30,8 @@ import { ToastService } from '../../shared/toast/toast';
   imports: [MatButton, MatIconButton, MatRadioButton, MatRadioGroup, TranslocoPipe],
   templateUrl: './boards-page.html',
   styleUrl: './boards-page.css',
+  // The page layout (one column, columns from 1600 px) is the shared `page` rule in styles.css (spec 020).
+  host: { class: 'page' },
 })
 export class BoardsPage {
   private readonly service = inject(BoardsService);
