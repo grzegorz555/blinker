@@ -49,6 +49,18 @@ describe('DiagnosticsPage (spec 010, R4)', () => {
     return { fixture, root, tracker, text, button, show };
   }
 
+  it('keeps its own grid: the camera bar first, then Kamera (Camera) and Odczyty (Readings) (spec 020, R5)', async () => {
+    const { root } = await render();
+    // Not the shared .page columns: the sticky bar stays an ordinary grid item.
+    expect(root.classList).not.toContain('page');
+    const children = [...root.children];
+    expect(children[0]?.getAttribute('data-testid')).toBe('camera-bar');
+    expect(children.slice(1).map((c) => c.getAttribute('aria-labelledby'))).toEqual([
+      'diag-camera',
+      'diag-values',
+    ]);
+  });
+
   it('starts with the camera off and turns it on only on the button', async () => {
     const { tracker, text, button, root } = await render();
     expect(text('tracker-status')).toBe('The camera is off.');

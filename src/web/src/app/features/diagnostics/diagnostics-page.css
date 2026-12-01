@@ -5,6 +5,27 @@
   gap: 1rem;
 }
 
+/* Spec 020, R5: from 1600 px (the extra-large window class) Kamera (Camera) stands beside Odczyty (Readings), each at
+   most 40rem, and the camera bar spans both. A grid and not the shared .page columns: the bar stays an ordinary grid
+   item, sticky as before. */
+@media (min-width: 1600px) {
+  :host {
+    max-width: calc(2 * 40rem + 1rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .camera-bar {
+    grid-column: 1 / -1;
+  }
+
+  /* The preview stays in view beside the readings that scroll: under the bar (one line high here) and its gap. */
+  .group:first-of-type {
+    position: sticky;
+    top: 4.75rem;
+  }
+}
+
 /* Spec 014, R12: the camera bar stays under the top bar while the page scrolls. */
 .camera-bar {
   position: sticky;
