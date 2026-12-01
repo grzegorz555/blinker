@@ -54,7 +54,8 @@ Decided by the author (2026-12-01):
 - **R5. Diagnostyka (Diagnostics).** The camera bar keeps its `position: sticky` under the top bar and spans the whole
   width. It does not use the class `page`. The page has only two cards and a sticky bar, so it uses a grid with the same breakpoint instead of columns:
   the bar stays an ordinary grid item, exactly as today, and is not put through multi-column layout. The bar across, "Kamera" (Camera) in the first column and "Odczyty" (Readings) in the second,
-  each at most 40rem.
+  each at most 40rem. Kamera (Camera) is sticky too, under the bar, so the preview stays in view beside the readings
+  that scroll (added in /work, for the author to review).
 - **R6. Kalibracja (Calibration): the preview beside the step.** From 1600 px the step card becomes two panes: the
   step's text and buttons on the left (at most 40rem), the camera preview on the right, up to 40rem wide (it is
   22rem today) and at the top of the card. The card is at most 82rem wide. On the steps without a preview ("Co się
