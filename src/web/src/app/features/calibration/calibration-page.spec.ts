@@ -88,6 +88,19 @@ describe('CalibrationPage (spec 011, R4)', () => {
     expect(text('step-count')).toBe('Step 3 of 9');
   });
 
+  it('keeps the preview in the step card, after the step text, shown only on the camera steps (spec 020, R6)', async () => {
+    const { root, click } = await render();
+    const card = root.querySelector('section.card')!;
+    const preview = () => card.querySelector<HTMLElement>(':scope > .preview')!;
+    // The wide layout moves the preview beside the step with CSS only: the DOM order stays.
+    const order = () => [...card.children].map((c) => c.className.split(' ')[0] || c.tagName);
+    expect(preview().hidden).toBe(true);
+    await click('Next');
+    expect(preview().hidden).toBe(false);
+    expect(order().indexOf('step-title')).toBeLessThan(order().indexOf('preview'));
+    expect(order().indexOf('preview')).toBeLessThan(order().indexOf('actions'));
+  });
+
   it('learns from his movements, shows "Detected 3 of 3", and saves only on the button', async () => {
     const { click, tracker, text, feed, data, show } = await render();
     await click('Next');
