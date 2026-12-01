@@ -1,8 +1,5 @@
-/* Zdania (Sentences) (spec 007 R11): days as M3 filled cards with a list, one column, mobile first. */
+/* Zdania (Sentences) (spec 007 R11): days as M3 filled cards with a list; the page layout is .page in styles.css (spec 020). */
 :host {
-  display: grid;
-  max-width: 40rem;
-  gap: 1rem;
   justify-items: start;
 }
 

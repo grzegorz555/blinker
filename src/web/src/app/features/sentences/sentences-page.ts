@@ -43,6 +43,8 @@ import { ToastService } from '../../shared/toast/toast';
   ],
   templateUrl: './sentences-page.html',
   styleUrl: './sentences-page.css',
+  // The page layout (one column, columns from 1600 px) is the shared `page` rule in styles.css (spec 020).
+  host: { class: 'page' },
 })
 export class SentencesPage {
   private readonly history = inject(HistoryService);

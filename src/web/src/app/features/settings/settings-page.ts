@@ -65,6 +65,8 @@ type Toggle = 'confirmByNod' | 'rowCue' | 'speakPrompts' | 'signalButtons' | 'ke
   ],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.css',
+  // The page layout (one column, columns from 1600 px) is the shared `page` rule in styles.css (spec 020).
+  host: { class: 'page' },
 })
 export class SettingsPage {
   private readonly service = inject(SettingsService);

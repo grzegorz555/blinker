@@ -59,6 +59,12 @@ describe('BoardsPage toasts (spec 018)', () => {
     return { fixture, root, service, show, confirm, choose };
   }
 
+  it('takes the shared page layout, its cards are direct sections of the host (spec 020, R2, R3)', async () => {
+    const { root } = await render();
+    expect(root.classList).toContain('page');
+    expect(root.querySelectorAll(':scope > section.group').length).toBe(3);
+  });
+
   it('an import is a toast with its name; the hint to choose it stays on the page', async () => {
     const { root, show, choose } = await render();
     await choose(kitchen);
