@@ -3,7 +3,7 @@ type: Spec
 title: "020: Large screens - the pages use the width of a desktop display"
 description: From 1600 px (the extra-large window class) the cards of Ustawienia (Settings), Zdania (Sentences) and Tablice (Boards) flow in up to 3 columns, Diagnostyka (Diagnostics) puts its two cards side by side, and Kalibracja (Calibration) shows a larger camera preview beside the step; below 1600 px nothing changes.
 tags: [layout, frontend, accessibility]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-12-01
