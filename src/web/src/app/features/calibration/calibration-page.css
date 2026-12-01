@@ -104,3 +104,34 @@
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+/* Spec 020, R6: from 1600 px (the extra-large window class) the preview stands beside the step, up to 40rem (4:3, so
+   30rem high), at the top of the card; the text keeps its 40rem column on the left. Positioned, not a grid area: the
+   DOM order and the focus stay as they are, and the step's rows do not stretch to the preview's height. Without the
+   preview (the intro and the result) the card is as below 1600 px. */
+@media (min-width: 1600px) {
+  :host {
+    max-width: calc(2 * 40rem + 3rem);
+  }
+
+  .card {
+    position: relative;
+    max-width: 40rem;
+  }
+
+  .card:has(> .preview:not([hidden])) {
+    max-width: none;
+    min-height: calc(30rem + 2rem);
+    /* The rows keep their height; the card is only as high as the preview. */
+    align-content: start;
+    padding-inline-end: calc(40rem + 2rem);
+  }
+
+  .preview {
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1rem;
+    width: 40rem;
+    max-width: none;
+  }
+}
