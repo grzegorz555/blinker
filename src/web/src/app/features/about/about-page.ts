@@ -78,6 +78,21 @@ export const ABOUT_SIGNALS = ['blink', 'hand', 'nod', 'shake', 'right'] as const
       text-decoration: underline;
       text-underline-offset: 0.2em;
     }
+    /* An M3 state layer (frontend.md): the link colour at 8 % on hover and 10 % pressed. The padding gives the
+       layer room around the text. https://m3.material.io/foundations/interaction/states/state-layers */
+    a {
+      margin-inline: -0.5rem;
+      border-radius: 0.25rem;
+      padding-inline: 0.5rem;
+    }
+    @media (hover: hover) {
+      a:hover {
+        background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent) 0 0);
+      }
+    }
+    a:active {
+      background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent) 0 0);
+    }
     a:focus-visible {
       outline: 3px solid var(--highlight);
       outline-offset: 2px;

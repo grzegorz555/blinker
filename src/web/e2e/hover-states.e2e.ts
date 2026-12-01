@@ -7,7 +7,15 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './support/test';
 import { toast } from './support/toast';
 
-const ROUTES = ['/', '/sentences', '/boards', '/settings', '/calibration', '/diagnostics'];
+const ROUTES = [
+  '/',
+  '/sentences',
+  '/boards',
+  '/settings',
+  '/calibration',
+  '/diagnostics',
+  '/about',
+];
 
 const CONTROLS =
   'button, a[href], [role="button"], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"], summary, select, label:has(> input)';
@@ -145,9 +153,7 @@ test.describe('hover and pressed states', () => {
     await expectStates(page, 'mat-dialog-container');
   });
 
-  test('the camera help dialog, with "Spróbuj ponownie" (Try again) focused at open', async ({
-    page,
-  }) => {
+  test('the camera help dialog, with "Zamknij" (Close) focused at open', async ({ page }) => {
     await page.addInitScript(() => {
       const status = Object.assign(new EventTarget(), { state: 'denied' });
       const query = navigator.permissions.query.bind(navigator.permissions);
@@ -162,7 +168,7 @@ test.describe('hover and pressed states', () => {
     await page.goto('/');
     await page.getByRole('button', { name: /^Bez zgody: jak włączyć kamerę/ }).click();
     const dialog = page.getByRole('dialog', { name: 'Jak włączyć kamerę' });
-    await expect(dialog.getByRole('button', { name: 'Spróbuj ponownie' })).toBeFocused();
+    await expect(dialog.getByRole('button', { name: 'Zamknij' })).toBeFocused();
     await expectStates(page, 'mat-dialog-container');
   });
 
