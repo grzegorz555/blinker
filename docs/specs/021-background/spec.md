@@ -3,7 +3,7 @@ type: Spec
 title: "021: A calm background - a soft glow, and an eye on a large screen"
 description: Every page except Liczenie (Counting) gets a soft glow in the primary color behind its cards instead of a plain white or dark page; from 1600×1000 px the outline of a large eye rises from the bottom edge on the right. CSS only, from the color tokens, gone in a Windows contrast theme; Liczenie (Counting) stays plain.
 tags: [layout, frontend, accessibility, design]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-12-04
@@ -49,9 +49,10 @@ Decided with the author (2026-12-01, round 2):
   the cards.
 - **R6. Decoration only.** No element, no text and no image in the DOM: the screen reader, the Tab order and the
   zoom do not change (SC 1.1.1 does not apply to a CSS background).
-- **R7. Windows contrast themes and reduced transparency.** With `forced-colors: active` and with
-  `prefers-reduced-transparency: reduce` (where the browser supports it) there is no glow and no eye, and the page is
-  plain `--bg`, as today.
+- **R7. Windows contrast themes.** With `forced-colors: active` there is no glow and no eye, and the page is plain
+  `--bg`, as today. Not `prefers-reduced-transparency`: Chromium on Windows maps it to the system switch "Transparency
+  effects", which is off on many PCs (the author's too), and the background is not a translucent layer over content
+  (R5); it would vanish for them with no reason (changed in /work, 2026-12-04).
 - **R8. Nothing else moves.** No new strings, no JavaScript, no new file and no new dependency; nothing is loaded from
   the network. The layout of spec 020 and the navigation rail (its own `--surface`) stay as they are.
 
@@ -108,7 +109,7 @@ E2E (Playwright + axe), `e2e/background.e2e.ts`, desktop-chromium with a fixed v
 - MDN, `color-mix()` (Baseline widely available since 2023):
   https://developer.mozilla.org/en-US/docs/Web/CSS/color_value/color-mix
 - MDN, `forced-colors`: https://developer.mozilla.org/en-US/docs/Web/CSS/@media/forced-colors
-- MDN, `prefers-reduced-transparency` (limited support; a progressive enhancement):
+- MDN, `prefers-reduced-transparency` (why it is not used, R7):
   https://developer.mozilla.org/en-US/docs/Web/CSS/@media/prefers-reduced-transparency
 - WCAG 2.2, Understanding SC 1.4.3 Contrast (Minimum):
   https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html
