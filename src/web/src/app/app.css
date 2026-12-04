@@ -85,3 +85,57 @@ app-nav {
     grid-template-areas: 'nav top' 'nav main';
   }
 }
+
+/*
+ * Spec 021: a calm background on every page except Liczenie (Counting), where the person spelling looks (R4). A soft
+ * glow from the color tokens (R1) on the shell, so the content scrolls over a still background (R2); the top bar is
+ * transparent so the glow runs under it. Cards stay opaque (R5); decoration only, nothing in the DOM (R6).
+ */
+.shell:not(.shell-fit) {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(
+      60rem 42rem at 100% 0%,
+      color-mix(in oklch, var(--primary) 18%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      50rem 38rem at 65% 110%,
+      color-mix(in oklch, var(--primary-container) 80%, transparent),
+      transparent 70%
+    );
+}
+
+.shell:not(.shell-fit) .shell-top {
+  background-color: transparent;
+}
+
+/* R3: from 1600×1000 the upper half of a 40rem eye rises from the bottom edge on the right; an inline SVG mask. */
+@media (min-width: 1600px) and (min-height: 1000px) {
+  .shell:not(.shell-fit)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: color-mix(in oklch, var(--primary) 10%, transparent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 120' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M10 60 Q100 -10 190 60 Q100 130 10 60 Z'/%3E%3Ccircle cx='100' cy='60' r='26'/%3E%3Ccircle cx='100' cy='60' r='10' fill='%23000'/%3E%3Cpath d='M40 34 L32 20 M70 20 L66 5 M100 15 L100 0 M130 20 L134 5 M160 34 L168 20'/%3E%3C/svg%3E")
+      no-repeat right 3rem bottom -11rem / 40rem auto;
+  }
+}
+
+/*
+ * R7: a Windows contrast theme gets the plain page, as before. Not prefers-reduced-transparency: Chromium maps it to
+ * the Windows "Transparency effects" switch, and the background is no translucent layer over content.
+ */
+@media (forced-colors: active) {
+  .shell:not(.shell-fit) {
+    background-image: none;
+  }
+
+  .shell:not(.shell-fit)::before {
+    content: none;
+  }
+}

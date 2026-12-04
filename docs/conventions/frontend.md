@@ -53,5 +53,6 @@ Source: the Angular Style Guide (https://angular.dev/style-guide) and the best p
 # Mobile first
 - Base styles target a phone; `sm:`, `md:` and `lg:` only extend the layout. Check the views at 360, 390, 768 and 1280 px, in **both portrait and landscape**: a phone on a stand is often in landscape. Check a page made of cards at 1920 px too.
 - A page made of cards puts `host: { class: 'page' }` on its component and leaves its host's `display`, gap and width to the shared `.page` rule in `src/styles.css` (spec 020): one column of at most 40rem, and from 1600 px (the extra-large window class) the cards flow in up to 3 columns, never split; what is not a card (a page message, a page button) spans all columns. A page with a sticky bar uses its own grid instead (Diagnostyka (Diagnostics)).
+- The page background lives on the shell (`app.css`, spec 021), never on a card or a page: a soft glow and, from 1600×1000, the outline of an eye. Cards stay opaque so the text contrast does not depend on it; Liczenie (Counting) stays plain, and a Windows contrast theme (`forced-colors`) gets the plain page.
 - Use `min-h-dvh` and `env(safe-area-inset-*)`. Keep the screen awake while communicating (Screen Wake Lock API: https://developer.mozilla.org/docs/Web/API/Screen_Wake_Lock_API).
 - Caregiver actions sit within thumb reach. Gestures are never the only way to do something.
