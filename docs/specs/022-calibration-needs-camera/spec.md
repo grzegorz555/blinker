@@ -1,7 +1,7 @@
 ---
 type: Spec
 title: "022: Kalibracja (Calibration) waits for the camera"
-description: The steps of Kalibracja (Calibration) learn nothing without the camera, so with the camera off, refused or failed, before the steps or in the middle of one, the wizard does not go on - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) give way to "Włącz kamerę" (Turn on the camera), nothing is said aloud, and the step starts again when the camera is back.
+description: The steps of Kalibracja (Calibration) learn nothing without the camera, so with the camera off, refused or failed, before the steps or in the middle of one, the wizard does not go on - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) are greyed out with a tooltip, "Włącz kamerę" (Turn on the camera) is the main button, nothing is said aloud, and the step starts again when the camera is back.
 tags: [calibration, camera, accessibility]
 status: draft
 generated:
@@ -33,21 +33,25 @@ Today (spec 011, spec 014 R11):
 
 - **R1. The camera is on** when the tracker is `starting` or `running` (`cameraOn()`, as today). It is off when it is
   `idle` (never started, or turned off by hand) or `error` (refused, no camera, a failure).
-- **R2. The "Kamera" (Camera) step goes on only with a working camera.** "Dalej" (Next) is shown only when the
-  tracker is `running`. While it is `starting`, the status line says so ("Włączam kamerę i wczytuję model…" (Starting
-  the camera and loading the model…)) and "Dalej" (Next) is not there yet; when it is off, "Włącz kamerę" (Turn on the
+- **R2. The "Kamera" (Camera) step goes on only with a working camera.** "Dalej" (Next) works only when the tracker
+  is `running`; before that it is greyed out as in R3. While it is `starting`, the status line says so ("Włączam
+  kamerę i wczytuję model…" (Starting the camera and loading the model…)); when it is off, "Włącz kamerę" (Turn on the
   camera) is the filled main button (as the start button today). "Wstecz" (Back) stays.
 - **R3. A step waits while the camera is off.** On a calibration step (rest, blink, hand, nod, shake, head right),
   when the camera is off:
-  - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) are not shown; "Włącz kamerę" (Turn on the camera) is the
-    filled main button; "Wstecz" (Back) stays;
-  - a line in the card says why: "Kroki kalibracji potrzebują kamery. Włącz ją, żeby przejść dalej." (The calibration
-    steps need the camera. Turn it on to go on.);
+  - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) stay in their place, **greyed out** (the author, 2026-12-05:
+    greyed out, not hidden, with a tooltip). They use Material's `disabledInteractive`: styled as disabled and
+    `aria-disabled="true"`, but they keep the focus and the pointer, so a press does nothing and the tooltip can show.
+    "Włącz kamerę" (Turn on the camera) is the filled main button; "Wstecz" (Back) stays;
+  - a tooltip on both greyed buttons, on hover and on keyboard focus (`matTooltip`, which also describes the button
+    with `aria-describedby`): "Najpierw włącz kamerę." (Turn on the camera first.);
+  - a line in the card says why, for a phone, where there is no hover: "Kroki kalibracji potrzebują kamery. Włącz ją,
+    żeby przejść dalej." (The calibration steps need the camera. Turn it on to go on.);
   - nothing is said aloud, and the step records nothing (its recording is already cleared, spec 014 R11);
   - finished steps keep their recordings, as today.
 - **R4. Back on, the step starts again.** "Włącz kamerę" (Turn on the camera) on a step starts the camera, and the
   step records from its start and says its instruction again (spec 014 R6, as today). "Dalej" (Next) and "Pomiń ten
-  krok" (Skip this step) come back as soon as the camera is `starting` or `running`.
+  krok" (Skip this step) work again, without the tooltip, as soon as the camera is `starting` or `running`.
 - **R5. A refused camera says what to do.** When the tracker is in `error` because the browser blocks the camera (`error() === 'denied'`), the
   card has "Jak zezwolić na kamerę" (How to allow the camera) next to "Włącz kamerę" (Turn on the camera); it opens the
   camera help dialog of spec 012 R4 with the steps for this platform. Other errors keep their text in the status line
@@ -57,8 +61,8 @@ Today (spec 011, spec 014 R11):
 - **R7. A return from the background is not "off".** Spec 014 releases the camera while the page is hidden and starts
   it again on return; it is `starting` then, so a step does not flash the waiting state of R3.
 - **R8. The focus is never lost.** When "Wyłącz kamerę" (Turn off the camera) becomes "Włącz kamerę" (Turn on the
-  camera) and back, the focus stays on that button. When the camera fails while the focus is on "Dalej" (Next) or
-  "Pomiń ten krok" (Skip this step), which go away, the focus moves to "Włącz kamerę" (Turn on the camera) (SC 2.4.3).
+  camera) and back, the focus stays on that button. "Dalej" (Next) and "Pomiń ten krok" (Skip this step) never go
+  away, so when the camera fails while the focus is on one of them, the focus stays there (SC 2.4.3).
 - **R9. Nothing else moves.** Liczenie (Counting) and Diagnostyka (Diagnostics), their camera buttons and the
   signals do not change. A face out of view with the camera on is not "off": the step goes on, with "Nie widzę
   twarzy" (I cannot see a face) as today.
@@ -67,8 +71,13 @@ Today (spec 011, spec 014 R11):
 
 - The line of R3 is plain text in the card; the change is announced by the status line, which is already
   `role="status"` and says "Kamera wyłączona." (Camera off.) (SC 4.1.3). The line is not a second live region.
-- Hidden, not disabled: a disabled button gives no reason and cannot be focused; the line says why, and the one
-  thing to do is the main button.
+- Greyed out, not natively `disabled`: a natively disabled button cannot be focused and gets no pointer events, so
+  its tooltip would never show and a keyboard user would not learn why. `disabledInteractive` keeps both, and
+  `aria-disabled` tells a screen reader the button is unavailable. The tooltip text is short and repeats what the
+  line says; the line stays, because a tooltip does not show on touch (SC 1.4.13: the tooltip can be dismissed with
+  Escape, stays while hovered, and does not cover the line).
+- The greyed buttons keep the contrast of Material's disabled style; WCAG does not require contrast for an inactive
+  control (SC 1.4.3 and 1.4.11 exempt it), and the line in the card carries the information.
 - Touch targets and the button order stay as on the other steps: the main action last, as today.
 
 # Security and privacy notes
@@ -77,12 +86,14 @@ No change: nothing new is stored or sent. The camera starts only on a press of a
 
 # Acceptance criteria
 
-- [ ] On the "Kamera" (Camera) step, after a refusal or "Wyłącz kamerę" (Turn off the camera), there is no "Dalej"
-      (Next); "Włącz kamerę" (Turn on the camera) is the main button. With the camera running, "Dalej" (Next) is there.
-- [ ] In the blink step, "Wyłącz kamerę" (Turn off the camera) hides "Dalej" (Next) and "Pomiń ten krok" (Skip this
-      step), shows the line of R3, and nothing is said aloud; the focus is on "Włącz kamerę" (Turn on the camera).
-- [ ] "Włącz kamerę" (Turn on the camera) brings back "Dalej" (Next) and "Pomiń ten krok" (Skip this step), and the
-      step's instruction is said again.
+- [ ] On the "Kamera" (Camera) step, after a refusal or "Wyłącz kamerę" (Turn off the camera), "Dalej" (Next) is
+      greyed out and a press does nothing; "Włącz kamerę" (Turn on the camera) is the main button. With the camera
+      running, "Dalej" (Next) works.
+- [ ] In the blink step, "Wyłącz kamerę" (Turn off the camera) greys out "Dalej" (Next) and "Pomiń ten krok" (Skip
+      this step), shows the line of R3, and nothing is said aloud; the focus is on "Włącz kamerę" (Turn on the camera).
+- [ ] Hovering or tabbing to a greyed button shows "Najpierw włącz kamerę." (Turn on the camera first.).
+- [ ] "Włącz kamerę" (Turn on the camera) makes "Dalej" (Next) and "Pomiń ten krok" (Skip this step) work again, and
+      the step's instruction is said again.
 - [ ] With the camera blocked, "Jak zezwolić na kamerę" (How to allow the camera) opens the camera help.
 - [ ] Hiding and showing the page in a step does not show the waiting state.
 - [ ] axe passes on the waiting state; `npm run verify` passes.
@@ -90,9 +101,11 @@ No change: nothing new is stored or sent. The camera starts only on a press of a
 # Test plan
 
 Unit (Vitest), `calibration-page.spec.ts`, with the fake tracker:
-- R2: on the camera step, "Dalej" (Next) is absent for `idle`, `error` and `starting`, present for `running`.
-- R3: on a step, `idle` and `error` hide "Dalej" (Next) and "Pomiń ten krok" (Skip this step), show the line and the
-  main "Włącz kamerę" (Turn on the camera); `starting` and `running` do not.
+- R2: on the camera step, "Dalej" (Next) has `aria-disabled="true"` for `idle`, `error` and `starting`, and a click
+  does not move on; for `running` it works.
+- R3: on a step, `idle` and `error` make "Dalej" (Next) and "Pomiń ten krok" (Skip this step) `aria-disabled`, still
+  focusable, with the tooltip text, and a click does nothing; they show the line and the main "Włącz kamerę" (Turn on
+  the camera); `starting` and `running` do not.
 - R4: "Włącz kamerę" (Turn on the camera) on a step clears its recording and says its instruction once.
 - R5: a refused camera shows "Jak zezwolić na kamerę" (How to allow the camera), which opens the camera help; another
   error does not show it.
@@ -100,8 +113,8 @@ Unit (Vitest), `calibration-page.spec.ts`, with the fake tracker:
 - R8: after "Wyłącz kamerę" (Turn off the camera), the focus is on "Włącz kamerę" (Turn on the camera), and back.
 
 E2E (Playwright + axe), the next e2e pass, `e2e/calibration.e2e.ts`: with the camera permission not granted, the
-camera step has no "Dalej" (Next) and axe passes; in Chromium with the fake camera, turning it off in a step hides
-"Dalej" (Next) and turning it on brings it back.
+camera step has "Dalej" (Next) greyed out with its tooltip on hover, and axe passes; in Chromium with the fake camera,
+turning it off in a step greys out "Dalej" (Next) and turning it on makes it work again.
 
 # Out of scope
 
@@ -114,6 +127,11 @@ camera step has no "Dalej" (Next) and axe passes; in Chromium with the fake came
 - WCAG 2.2, Understanding SC 2.4.3 Focus Order: https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html
 - WCAG 2.2, Understanding SC 4.1.3 Status Messages:
   https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+- WCAG 2.2, Understanding SC 1.4.13 Content on Hover or Focus:
+  https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html
+- Angular Material, `disabledInteractive` on a button ("it can prevent users from finding out why the button is
+  disabled (e.g. via tooltip)"): https://material.angular.dev/components/button/api
+- Angular Material tooltip: https://material.angular.dev/components/tooltip/overview
 - WCAG 2.2, Understanding SC 3.3.2 Labels or Instructions (say what is needed to go on):
   https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
 - Spec 014 (the camera button, R6 and R11) and spec 012 R4 (the camera help).
