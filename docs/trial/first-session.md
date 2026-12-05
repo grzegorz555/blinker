@@ -85,6 +85,10 @@ is written as numbers or short notes; no picture of him is taken or kept (`docs/
 - [ ] Which hand does he glance at (left, right, both)? Only his left is detected (spec 015); note whether he also
       turns his head to his right for it, which is head right.
 - [ ] Shortcuts for frequent words: worth designing now?
+- [ ] **The voice.** Which on-device voice his device uses (Ustawienia (Settings), "Posłuchaj" (Listen)), and on
+      Android whether the Polish voice is downloaded for offline use. Is it good enough for him and the people around
+      him: a single letter, a whole sentence, at his speech rate? If not, note what bothers them (robotic, too fast,
+      unclear letters). The answer decides on a better voice (backlog): see the note there before any spike.
 - [ ] Word prediction (spec 016, paused after T2): would a guessed word help him, or get in his way? Ask him
       as the caregiver does at the paper board ("Dziękuję?" (Thank you?)) and note how he takes it. Decide on T3-T6.
 

@@ -37,4 +37,11 @@ generated:
 - ✅ Favorite phrases: spec [019](specs/019-favorite-phrases/spec.md) (done 2026-11-26; off by default, to try in the
   first session). A board of phrases chosen by a number: to ask him.
 - ~~Capacitor build for Android and iOS~~: dropped, Blinker stays a PWA (the author, 2026-11-26).
-- Better TTS voices. This would need a backend, so it requires a new ADR.
+- **Better TTS voices**, only if the voice of his device is not good enough (checked in the [first
+  session](trial/first-session.md)). No backend needed (checked 2026-12-05): a neural voice such as Piper runs in the
+  browser (WebAssembly, onnxruntime-web) with the model self-hosted, like MediaPipe, and the Polish voices `gosia`,
+  `darkman` and `mc_speech` are trained on CC0 data. The costs: a 63 MB model per voice plus about 10 MB of runtime,
+  downloaded once; the load on a phone that also tracks the face, never measured in a mobile browser; and the
+  phonemizer espeak-ng is GPL-3.0, which conflicts with the licence of this repo, so the licence comes first. Next
+  step if needed: a spike measured on his device. A cloud voice (a backend) stays out: his sentences would leave the
+  device (ADR-0001).
