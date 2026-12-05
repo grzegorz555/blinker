@@ -1,0 +1,119 @@
+---
+type: Spec
+title: "022: Kalibracja (Calibration) waits for the camera"
+description: The steps of Kalibracja (Calibration) learn nothing without the camera, so with the camera off, refused or failed, before the steps or in the middle of one, the wizard does not go on - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) give way to "Włącz kamerę" (Turn on the camera), nothing is said aloud, and the step starts again when the camera is back.
+tags: [calibration, camera, accessibility]
+status: draft
+generated:
+  by: agent:claude-opus-5-5
+  at: 2026-12-05
+---
+
+# Goal
+
+The author (2026-12-05, on the preview): when the camera is off at the start, or goes off in the middle, there is no
+point in going through the calibration steps.
+
+Today (spec 011, spec 014 R11):
+- on the "Kamera" (Camera) step "Dalej" (Next) is always there, also after a refusal, an error, or "Wyłącz kamerę"
+  (Turn off the camera);
+- in a step with the camera off, the step goes on as if nothing happened: its instruction is said aloud, "Dalej"
+  (Next) and "Pomiń ten krok" (Skip this step) work, and the status line only says "Kamera wyłączona." (Camera off.).
+  The steps record no frames, so the result learns nothing, and the person in front of the camera blinks and turns
+  the head for nothing.
+
+# Scope
+
+- `features/calibration/calibration-page.{ts,html,css}` and their spec.
+- Two new strings in `en.json` and `pl.json`.
+- The camera help dialog of spec 012 R4 (`features/counting/camera-help.ts`) is reused, not changed.
+- The README features line.
+
+# Rules
+
+- **R1. The camera is on** when the tracker is `starting` or `running` (`cameraOn()`, as today). It is off when it is
+  `idle` (never started, or turned off by hand) or `error` (refused, no camera, a failure).
+- **R2. The "Kamera" (Camera) step goes on only with a working camera.** "Dalej" (Next) is shown only when the
+  tracker is `running`. While it is `starting`, the status line says so ("Włączam kamerę i wczytuję model…" (Starting
+  the camera and loading the model…)) and "Dalej" (Next) is not there yet; when it is off, "Włącz kamerę" (Turn on the
+  camera) is the filled main button (as the start button today). "Wstecz" (Back) stays.
+- **R3. A step waits while the camera is off.** On a calibration step (rest, blink, hand, nod, shake, head right),
+  when the camera is off:
+  - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) are not shown; "Włącz kamerę" (Turn on the camera) is the
+    filled main button; "Wstecz" (Back) stays;
+  - a line in the card says why: "Kroki kalibracji potrzebują kamery. Włącz ją, żeby przejść dalej." (The calibration
+    steps need the camera. Turn it on to go on.);
+  - nothing is said aloud, and the step records nothing (its recording is already cleared, spec 014 R11);
+  - finished steps keep their recordings, as today.
+- **R4. Back on, the step starts again.** "Włącz kamerę" (Turn on the camera) on a step starts the camera, and the
+  step records from its start and says its instruction again (spec 014 R6, as today). "Dalej" (Next) and "Pomiń ten
+  krok" (Skip this step) come back as soon as the camera is `starting` or `running`.
+- **R5. A refused camera says what to do.** When the tracker is in `error` because the browser blocks the camera (`error() === 'denied'`), the
+  card has "Jak zezwolić na kamerę" (How to allow the camera) next to "Włącz kamerę" (Turn on the camera); it opens the
+  camera help dialog of spec 012 R4 with the steps for this platform. Other errors keep their text in the status line
+  and only "Włącz kamerę" (Turn on the camera), which tries again.
+- **R6. "Wstecz" (Back) with the camera off** goes back as today; it says nothing aloud while the camera is off. The
+  intro step does not need the camera. The result step is reached only from the last step, so with the camera on.
+- **R7. A return from the background is not "off".** Spec 014 releases the camera while the page is hidden and starts
+  it again on return; it is `starting` then, so a step does not flash the waiting state of R3.
+- **R8. The focus is never lost.** When "Wyłącz kamerę" (Turn off the camera) becomes "Włącz kamerę" (Turn on the
+  camera) and back, the focus stays on that button. When the camera fails while the focus is on "Dalej" (Next) or
+  "Pomiń ten krok" (Skip this step), which go away, the focus moves to "Włącz kamerę" (Turn on the camera) (SC 2.4.3).
+- **R9. Nothing else moves.** Liczenie (Counting) and Diagnostyka (Diagnostics), their camera buttons and the
+  signals do not change. A face out of view with the camera on is not "off": the step goes on, with "Nie widzę
+  twarzy" (I cannot see a face) as today.
+
+# UI and accessibility notes
+
+- The line of R3 is plain text in the card; the change is announced by the status line, which is already
+  `role="status"` and says "Kamera wyłączona." (Camera off.) (SC 4.1.3). The line is not a second live region.
+- Hidden, not disabled: a disabled button gives no reason and cannot be focused; the line says why, and the one
+  thing to do is the main button.
+- Touch targets and the button order stay as on the other steps: the main action last, as today.
+
+# Security and privacy notes
+
+No change: nothing new is stored or sent. The camera starts only on a press of a button (spec 014 R13).
+
+# Acceptance criteria
+
+- [ ] On the "Kamera" (Camera) step, after a refusal or "Wyłącz kamerę" (Turn off the camera), there is no "Dalej"
+      (Next); "Włącz kamerę" (Turn on the camera) is the main button. With the camera running, "Dalej" (Next) is there.
+- [ ] In the blink step, "Wyłącz kamerę" (Turn off the camera) hides "Dalej" (Next) and "Pomiń ten krok" (Skip this
+      step), shows the line of R3, and nothing is said aloud; the focus is on "Włącz kamerę" (Turn on the camera).
+- [ ] "Włącz kamerę" (Turn on the camera) brings back "Dalej" (Next) and "Pomiń ten krok" (Skip this step), and the
+      step's instruction is said again.
+- [ ] With the camera blocked, "Jak zezwolić na kamerę" (How to allow the camera) opens the camera help.
+- [ ] Hiding and showing the page in a step does not show the waiting state.
+- [ ] axe passes on the waiting state; `npm run verify` passes.
+
+# Test plan
+
+Unit (Vitest), `calibration-page.spec.ts`, with the fake tracker:
+- R2: on the camera step, "Dalej" (Next) is absent for `idle`, `error` and `starting`, present for `running`.
+- R3: on a step, `idle` and `error` hide "Dalej" (Next) and "Pomiń ten krok" (Skip this step), show the line and the
+  main "Włącz kamerę" (Turn on the camera); `starting` and `running` do not.
+- R4: "Włącz kamerę" (Turn on the camera) on a step clears its recording and says its instruction once.
+- R5: a refused camera shows "Jak zezwolić na kamerę" (How to allow the camera), which opens the camera help; another
+  error does not show it.
+- R6: "Wstecz" (Back) into a step with the camera off says nothing.
+- R8: after "Wyłącz kamerę" (Turn off the camera), the focus is on "Włącz kamerę" (Turn on the camera), and back.
+
+E2E (Playwright + axe), the next e2e pass, `e2e/calibration.e2e.ts`: with the camera permission not granted, the
+camera step has no "Dalej" (Next) and axe passes; in Chromium with the fake camera, turning it off in a step hides
+"Dalej" (Next) and turning it on brings it back.
+
+# Out of scope
+
+- Waiting for a face in view before a step goes on (the face is often out of view for a moment; to decide after the
+  first session).
+- Changes to the camera help dialog itself.
+
+# References
+
+- WCAG 2.2, Understanding SC 2.4.3 Focus Order: https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html
+- WCAG 2.2, Understanding SC 4.1.3 Status Messages:
+  https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html
+- WCAG 2.2, Understanding SC 3.3.2 Labels or Instructions (say what is needed to go on):
+  https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html
+- Spec 014 (the camera button, R6 and R11) and spec 012 R4 (the camera help).
