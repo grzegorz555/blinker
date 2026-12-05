@@ -10,7 +10,7 @@ generated:
 ---
 
 Branch: `feat/020-large-screens`. The author approved the spec on 2026-12-01. Gates: `npm run verify -- --lighthouse`. The e2e path is
-`e2e/large-screens.e2e.ts` (the next e2e pass). Check every task by hand at 1280×800 (unchanged) and 1920×1080.
+`e2e/large-screens.e2e.ts` (written in the e2e pass of 2026-12-05). Check every task by hand at 1280×800 (unchanged) and 1920×1080.
 
 - [x] **T1 [sonnet]: The shared page rule and the columns.** The class `page` in `src/styles.css`: the host's `display`, the gap and
       `max-width: 40rem` below 1600 px, `columns: 28rem 3` with `break-inside: avoid` on the cards and `column-span: all` on the page
