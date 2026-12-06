@@ -14,11 +14,6 @@
     @case ('camera') {
       <p>{{ 'calibration.camera.ask' | transloco }}</p>
       <p class="muted">{{ 'diagnostics.privacy' | transloco }}</p>
-      @if (!cameraOn()) {
-        <button class="start" matButton="filled" type="button" (click)="startCamera()">
-          {{ 'diagnostics.start' | transloco }}
-        </button>
-      }
     }
     @case ('result') {
       <ul class="results" data-testid="results">
@@ -83,6 +78,17 @@
       } @else {
         {{ 'diagnostics.status.idle' | transloco }}
       }
+    </p>
+  }
+
+  <!-- Spec 022, R3: plain text; the status line above (role=status) announces the change. -->
+  @if (waiting()) {
+    <!-- In error there is nothing to turn on: the status line says why (the author, 2026-12-06). -->
+    <p data-testid="needs-camera">
+      {{
+        (status() === 'error' ? 'calibration.needsCameraError' : 'calibration.needsCamera')
+          | transloco
+      }}
     </p>
   }
 
@@ -177,17 +183,32 @@
   }
 
   <div class="actions">
-    <!-- Spec 014, R11: an ordinary button whose text says the action; on the camera step the button above starts it. -->
-    @if (hasCameraButton()) {
-      @if (cameraOn()) {
-        <button matButton="outlined" type="button" data-testid="camera-off" (click)="turnOff()">
-          {{ 'diagnostics.stop' | transloco }}
-        </button>
-      } @else if (page() !== 'camera') {
-        <button matButton="outlined" type="button" data-testid="camera-on" (click)="turnOn()">
-          {{ 'diagnostics.start' | transloco }}
-        </button>
-      }
+    <!--
+      Spec 014, R11: an ordinary button whose text says the action. One element for both, so the focus stays on it when
+      it flips (spec 022, R8); while the camera is off it is the main button (R2, R3).
+    -->
+    @if (cameraButton()) {
+      <button
+        (focus)="toggleFocused = true"
+        (blur)="toggleFocused = false"
+        [matButton]="cameraOn() ? 'outlined' : 'filled'"
+        type="button"
+        [attr.data-testid]="cameraOn() ? 'camera-off' : 'camera-on'"
+        (click)="cameraOn() ? turnOff() : turnOn()"
+      >
+        {{ (cameraOn() ? 'diagnostics.stop' : 'diagnostics.start') | transloco }}
+      </button>
+    }
+    @if (denied()) {
+      <button
+        #helpButton
+        matButton="filled"
+        type="button"
+        data-testid="camera-help"
+        (click)="openCameraHelp()"
+      >
+        {{ 'calibration.howToAllow' | transloco }}
+      </button>
     }
     @if (index() > 0) {
       <button matButton="outlined" type="button" (click)="back()">
@@ -195,7 +216,16 @@
       </button>
     }
     @if (isMovement(page())) {
-      <button matButton="text" type="button" (click)="skip()">
+      <button
+        matButton="text"
+        type="button"
+        data-testid="skip"
+        [disabled]="blocked()"
+        disabledInteractive
+        [matTooltip]="'calibration.needsCameraShort' | transloco"
+        [matTooltipDisabled]="!blocked()"
+        (click)="skip()"
+      >
         {{ 'calibration.skip' | transloco }}
       </button>
     }
@@ -207,7 +237,16 @@
         {{ 'calibration.save' | transloco }}
       </button>
     } @else {
-      <button matButton="filled" type="button" (click)="next()">
+      <button
+        matButton="filled"
+        type="button"
+        data-testid="next"
+        [disabled]="blocked()"
+        disabledInteractive
+        [matTooltip]="'calibration.needsCameraShort' | transloco"
+        [matTooltipDisabled]="!blocked()"
+        (click)="next()"
+      >
         {{ 'calibration.next' | transloco }}
       </button>
     }
