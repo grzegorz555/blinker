@@ -163,6 +163,8 @@ test.describe('Kalibracja (Calibration)', () => {
       await expect(heading(page)).toHaveText('Spokojnie, na wprost');
     } else {
       await expect(dalej).toHaveAttribute('aria-disabled', 'true');
+      // A retry would fail at once with the same error: no camera button (the author, 2026-12-06).
+      await expect(page.getByRole('button', { name: 'Włącz kamerę' })).toHaveCount(0);
       await expect(dalej).toHaveAccessibleDescription('Najpierw włącz kamerę.');
       // A touch screen has no hover; the line in the card says it there.
       if (!isMobile) {

@@ -37,33 +37,41 @@ Today (spec 011, spec 014 R11):
 - **R2. The "Kamera" (Camera) step goes on only with a working camera.** "Dalej" (Next) works only when the tracker
   is `running`; before that it is greyed out as in R3. While it is `starting`, the status line says so ("Włączam
   kamerę i wczytuję model…" (Starting the camera and loading the model…)); when it is off, "Włącz kamerę" (Turn on the
-  camera) is the filled main button (as the start button today). "Wstecz" (Back) stays.
+  camera) is the filled main button, in the row of buttons (one button for on and off, R8). In `error` it is not
+  there (R5). "Wstecz" (Back) stays.
 - **R3. A step waits while the camera is off.** On a calibration step (rest, blink, hand, nod, shake, head right),
   when the camera is off:
   - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) stay in their place, **greyed out** (the author, 2026-12-05:
     greyed out, not hidden, with a tooltip). They use Material's `disabledInteractive`: styled as disabled and
     `aria-disabled="true"`, but they keep the focus and the pointer, so a press does nothing and the tooltip can show.
-    "Włącz kamerę" (Turn on the camera) is the filled main button; "Wstecz" (Back) stays;
+    "Włącz kamerę" (Turn on the camera) is the filled main button, except in `error` (R5); "Wstecz" (Back) stays;
   - a tooltip on both greyed buttons, on hover and on keyboard focus (`matTooltip`, which also describes the button
     with `aria-describedby`): "Najpierw włącz kamerę." (Turn on the camera first.);
   - a line in the card says why, for a phone, where there is no hover: "Kroki kalibracji potrzebują kamery. Włącz ją,
-    żeby przejść dalej." (The calibration steps need the camera. Turn it on to go on.);
+    żeby przejść dalej." (The calibration steps need the camera. Turn it on to go on.); in `error` only its first
+    sentence, because there is nothing to turn on and the status line says why;
   - nothing is said aloud, and the step records nothing (its recording is already cleared, spec 014 R11);
   - finished steps keep their recordings, as today.
 - **R4. Back on, the step starts again.** "Włącz kamerę" (Turn on the camera) on a step starts the camera, and the
   step records from its start and says its instruction again (spec 014 R6, as today). "Dalej" (Next) and "Pomiń ten
   krok" (Skip this step) work again, without the tooltip, as soon as the camera is `starting` or `running`.
-- **R5. A refused camera says what to do.** When the tracker is in `error` because the browser blocks the camera (`error() === 'denied'`), the
-  card has "Jak zezwolić na kamerę" (How to allow the camera) next to "Włącz kamerę" (Turn on the camera); it opens the
-  camera help dialog of spec 012 R4 with the steps for this platform. Other errors keep their text in the status line
-  and only "Włącz kamerę" (Turn on the camera), which tries again.
+- **R5. No camera button in error; a refused camera says what to do.** In `error` there is no "Włącz kamerę" (Turn
+  on the camera): a retry fails at once with the same error, so on the preview it only flickered (the author,
+  2026-12-06: no button in error). When the browser blocks the camera (`error() === 'denied'`), "Jak zezwolić na
+  kamerę" (How to allow the camera) is the filled main button; it opens the camera help dialog of spec 012 R4 with the
+  steps for this platform, and its "Spróbuj ponownie" (Try again) starts the camera. Allowed in the browser settings
+  while the page is open (the permission becomes `granted`), the camera starts by itself, as in Liczenie (Counting).
+  Other errors keep their text in the status line; "Wstecz" (Back) and then "Dalej" (Next) into the camera step start
+  the camera again.
 - **R6. "Wstecz" (Back) with the camera off** goes back as today; it says nothing aloud while the camera is off. The
   intro step does not need the camera. The result step is reached only from the last step, so with the camera on.
 - **R7. A return from the background is not "off".** Spec 014 releases the camera while the page is hidden and starts
   it again on return; it is `starting` then, so a step does not flash the waiting state of R3.
 - **R8. The focus is never lost.** When "Wyłącz kamerę" (Turn off the camera) becomes "Włącz kamerę" (Turn on the
   camera) and back, the focus stays on that button. "Dalej" (Next) and "Pomiń ten krok" (Skip this step) never go
-  away, so when the camera fails while the focus is on one of them, the focus stays there (SC 2.4.3).
+  away, so when the camera fails while the focus is on one of them, the focus stays there. When an error takes the
+  camera button away while it has the focus, the focus goes to "Jak zezwolić na kamerę" (How to allow the camera), or
+  to the step heading for another error (SC 2.4.3).
 - **R9. Nothing else moves.** Liczenie (Counting) and Diagnostyka (Diagnostics), their camera buttons and the
   signals do not change. A face out of view with the camera on is not "off": the step goes on, with "Nie widzę
   twarzy" (I cannot see a face) as today.
@@ -95,7 +103,8 @@ No change: nothing new is stored or sent. The camera starts only on a press of a
 - [x] Hovering or tabbing to a greyed button shows "Najpierw włącz kamerę." (Turn on the camera first.).
 - [x] "Włącz kamerę" (Turn on the camera) makes "Dalej" (Next) and "Pomiń ten krok" (Skip this step) work again, and
       the step's instruction is said again.
-- [x] With the camera blocked, "Jak zezwolić na kamerę" (How to allow the camera) opens the camera help.
+- [x] With the camera blocked there is no "Włącz kamerę" (Turn on the camera); "Jak zezwolić na kamerę" (How to allow
+      the camera) opens the camera help, and allowing the camera in the browser starts it.
 - [x] Hiding and showing the page in a step does not show the waiting state.
 - [x] axe passes on the waiting state; `npm run verify` passes.
 
@@ -106,13 +115,14 @@ Unit (Vitest), `calibration-page.spec.ts`, with the fake tracker:
 - R2: on the camera step, "Dalej" (Next) has `aria-disabled="true"` for `idle`, `error` and `starting`, and a click
   does not move on; for `running` it works.
 - R3: on a step, `idle` and `error` make "Dalej" (Next) and "Pomiń ten krok" (Skip this step) `aria-disabled`, still
-  focusable, with the tooltip text, and a click does nothing; they show the line and the main "Włącz kamerę" (Turn on
-  the camera); `starting` and `running` do not.
+  focusable, with the tooltip text, and a click does nothing; they show the line, and `idle` the main "Włącz kamerę"
+  (Turn on the camera), `error` no camera button; `starting` and `running` do not.
 - R4: "Włącz kamerę" (Turn on the camera) on a step clears its recording and says its instruction once.
 - R5: a refused camera shows "Jak zezwolić na kamerę" (How to allow the camera), which opens the camera help; another
-  error does not show it.
+  error does not show it; neither has a camera button; the permission becoming `granted` starts the camera.
 - R6: "Wstecz" (Back) into a step with the camera off says nothing.
-- R8: after "Wyłącz kamerę" (Turn off the camera), the focus is on "Włącz kamerę" (Turn on the camera), and back.
+- R8: after "Wyłącz kamerę" (Turn off the camera), the focus is on "Włącz kamerę" (Turn on the camera), and back; an
+  error while the camera button has the focus moves it to the help (refused) or the heading (another error).
 
 E2E (Playwright + axe), the next e2e pass, `e2e/calibration.e2e.ts`: with the camera permission not granted, the
 camera step has "Dalej" (Next) greyed out with its tooltip on hover, and axe passes; in Chromium with the fake camera,

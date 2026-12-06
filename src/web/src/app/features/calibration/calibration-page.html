@@ -83,7 +83,13 @@
 
   <!-- Spec 022, R3: plain text; the status line above (role=status) announces the change. -->
   @if (waiting()) {
-    <p data-testid="needs-camera">{{ 'calibration.needsCamera' | transloco }}</p>
+    <!-- In error there is nothing to turn on: the status line says why (the author, 2026-12-06). -->
+    <p data-testid="needs-camera">
+      {{
+        (status() === 'error' ? 'calibration.needsCameraError' : 'calibration.needsCamera')
+          | transloco
+      }}
+    </p>
   }
 
   @if (page() === 'blink' && status() === 'running' && blinkClosures().length) {
@@ -181,8 +187,10 @@
       Spec 014, R11: an ordinary button whose text says the action. One element for both, so the focus stays on it when
       it flips (spec 022, R8); while the camera is off it is the main button (R2, R3).
     -->
-    @if (hasCameraButton()) {
+    @if (cameraButton()) {
       <button
+        (focus)="toggleFocused = true"
+        (blur)="toggleFocused = false"
         [matButton]="cameraOn() ? 'outlined' : 'filled'"
         type="button"
         [attr.data-testid]="cameraOn() ? 'camera-off' : 'camera-on'"
@@ -193,7 +201,8 @@
     }
     @if (denied()) {
       <button
-        matButton="outlined"
+        #helpButton
+        matButton="filled"
         type="button"
         data-testid="camera-help"
         (click)="openCameraHelp()"
