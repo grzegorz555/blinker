@@ -373,16 +373,15 @@ describe('CalibrationPage (spec 011, R4)', () => {
       );
     });
 
-    it('on after an error starts the camera again instead of reopening', async () => {
-      const { click, tracker, fixture } = await render();
+    it('has no camera button while the camera is in error (spec 022, R5)', async () => {
+      const { click, tracker, fixture, root } = await render();
       await click('Next');
       tracker.status.set('running');
       await click('Next');
       tracker.status.set('error');
       await fixture.whenStable();
-      await click('Turn on the camera');
-      expect(tracker.start).toHaveBeenCalledTimes(2);
-      expect(tracker.reopen).not.toHaveBeenCalled();
+      expect(names(root)).not.toContain('Turn on the camera');
+      expect(names(root)).not.toContain('Turn off the camera');
     });
 
     it('the camera step offers off while the camera runs', async () => {
@@ -459,12 +458,18 @@ describe('CalibrationPage (spec 011, R4)', () => {
           expect(greyed(b), id).toBe(true);
           expect(description(b), id).toContain('Turn on the camera first.');
         }
-        expect(text('needs-camera')).toBe(
-          'The calibration steps need the camera. Turn it on to go on.',
-        );
-        const on = button(root, 'camera-on')!;
-        expect(on.textContent?.trim()).toBe('Turn on the camera');
-        expect(on.getAttribute('matbutton') ?? on.className).toMatch(/filled|unelevated/);
+        if (status === 'idle') {
+          expect(text('needs-camera')).toBe(
+            'The calibration steps need the camera. Turn it on to go on.',
+          );
+          const on = button(root, 'camera-on')!;
+          expect(on.textContent?.trim()).toBe('Turn on the camera');
+          expect(on.getAttribute('matbutton') ?? on.className).toMatch(/filled|unelevated/);
+        } else {
+          // Nothing to turn on: the status line says why (the author, 2026-12-06).
+          expect(text('needs-camera')).toBe('The calibration steps need the camera.');
+          expect(button(root, 'camera-on')).toBeNull();
+        }
         await click('Next');
         await click('Skip this step');
         expect(heading()).toBe('Strong blink (+1)');
@@ -541,5 +546,60 @@ describe('CalibrationPage (spec 011, R4)', () => {
       expect(open.mock.calls[0][0]).toBe(CameraHelp);
       dialog.closeAll();
     });
+
+    it('R5, R8: a refusal while the camera button has the focus moves it to the help', async () => {
+      const { root, tracker, fixture } = await onStep();
+      button(root, 'camera-off')!.focus();
+      tracker.status.set('error');
+      tracker.error.set('denied');
+      await fixture.whenStable();
+      expect(root.ownerDocument.activeElement).toBe(button(root, 'camera-help'));
+    });
+
+    it('R8: another error while the camera button has the focus moves it to the heading', async () => {
+      const { root, tracker, fixture } = await onStep();
+      button(root, 'camera-off')!.focus();
+      tracker.status.set('error');
+      tracker.error.set('failed');
+      await fixture.whenStable();
+      expect(root.ownerDocument.activeElement).toBe(root.querySelector('h2'));
+    });
+  });
+});
+
+describe('CalibrationPage: the camera allowed while blocked (spec 022, R5)', () => {
+  afterEach(() => {
+    TestBed.resetTestingModule();
+    vi.unstubAllGlobals();
+  });
+
+  it('starts the camera by itself when the browser allows it', async () => {
+    const permission = Object.assign(new EventTarget(), { state: 'denied' as PermissionState });
+    const query = vi.fn(async () => permission);
+    vi.stubGlobal('navigator', { ...navigator, permissions: { query } });
+    const tracker = fakeTracker();
+    await TestBed.configureTestingModule({
+      imports: [CalibrationPage, translocoTesting()],
+      providers: [
+        provideRouter([]),
+        { provide: STORAGE, useValue: memoryStorage(new Map()) },
+        { provide: CountingService, useValue: { listen: vi.fn() } },
+        { provide: ToastService, useValue: { show: vi.fn() } },
+      ],
+    })
+      .overrideComponent(CalibrationPage, {
+        set: { providers: [{ provide: FaceTrackerService, useValue: tracker }] },
+      })
+      .compileComponents();
+    const fixture = TestBed.createComponent(CalibrationPage);
+    await fixture.whenStable();
+    await vi.waitFor(() => expect(query).toHaveBeenCalled());
+    tracker.status.set('error');
+    tracker.error.set('denied');
+    await fixture.whenStable();
+    const before = tracker.start.mock.calls.length;
+    permission.state = 'granted';
+    permission.dispatchEvent(new Event('change'));
+    expect(tracker.start).toHaveBeenCalledTimes(before + 1);
   });
 });

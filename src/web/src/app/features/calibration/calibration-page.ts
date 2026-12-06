@@ -1,5 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   Component,
   untracked,
   computed,
@@ -7,6 +8,7 @@ import {
   effect,
   ElementRef,
   inject,
+  Injector,
   signal,
   viewChild,
 } from '@angular/core';
@@ -30,7 +32,11 @@ import { ProfileService } from '../../core/signals/profile.service';
 import type { FaceFrame } from '../../core/vision/face-frame';
 import { FACE_WORKER, FaceTrackerService } from '../../core/vision/face-tracker.service';
 import { createFaceWorker } from '../../core/vision/face-worker';
-import { cameraPermission, helpPlatform } from '../../core/vision/camera-permission';
+import {
+  cameraPermission,
+  helpPlatform,
+  onCameraGranted,
+} from '../../core/vision/camera-permission';
 import { DIALOG_MOTION } from '../../shared/dialog-motion';
 import { CameraHelp, RETRY, type CameraHelpData } from '../counting/camera-help';
 import { ToastService } from '../../shared/toast/toast';
@@ -66,6 +72,8 @@ export class CalibrationPage {
   private readonly doc = inject(DOCUMENT);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('stepHeading');
+  private readonly helpButton = viewChild('helpButton', { read: ElementRef<HTMLButtonElement> });
+  private readonly injector = inject(Injector);
 
   protected readonly pages = WIZARD;
   protected readonly index = signal(0);
@@ -157,12 +165,35 @@ export class CalibrationPage {
         if (isStep(page)) this.beginStep(page);
       });
     });
-    inject(DestroyRef).onDestroy(() => this.tracker.stop());
+    // Spec 022, R5: allowed in the browser settings while the page is open, the camera starts again by itself.
+    const stopWatch = onCameraGranted(this.doc.defaultView?.navigator.permissions, () => {
+      if (this.denied()) this.turnOn();
+    });
+    // Spec 022, R8: an error takes the camera button away; if it had the focus, the focus goes to the help (a
+    // refused camera) or to the step heading, never to the body.
+    effect(() => {
+      if (this.status() !== 'error') return;
+      untracked(() => {
+        // The button is gone by now, and removing an element does not always fire blur: the flag remembers.
+        if (!this.toggleFocused) return;
+        this.toggleFocused = false;
+        afterNextRender(() => (this.helpButton() ?? this.heading())?.nativeElement.focus(), {
+          injector: this.injector,
+        });
+      });
+    });
+    inject(DestroyRef).onDestroy(() => {
+      this.tracker.stop();
+      stopWatch();
+    });
   }
 
   protected async startCamera(): Promise<void> {
     await this.tracker.start(this.video().nativeElement);
   }
+
+  /** The camera button has the focus (spec 022, R8). */
+  protected toggleFocused = false;
 
   /** The camera was turned off by hand, so turning it on reopens it (the worker is kept). */
   private released = false;
@@ -172,6 +203,14 @@ export class CalibrationPage {
     const page = this.page();
     return page === 'camera' || isStep(page);
   });
+
+  /**
+   * Spec 022, R5 (the author, 2026-12-06): no camera button while the camera is in error. A retry from it failed at
+   * once with the same error, so it only flickered; a refused camera offers the help instead, and comes back by itself.
+   */
+  protected readonly cameraButton = computed(
+    () => this.hasCameraButton() && this.status() !== 'error',
+  );
 
   /**
    * Spec 014, R11: turns the camera off by hand (the worker stays, so turning it on is quick). The step under way is
