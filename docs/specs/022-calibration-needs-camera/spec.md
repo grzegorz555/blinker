@@ -3,7 +3,7 @@ type: Spec
 title: "022: Kalibracja (Calibration) waits for the camera"
 description: The steps of Kalibracja (Calibration) learn nothing without the camera, so with the camera off, refused or failed, before the steps or in the middle of one, the wizard does not go on - "Dalej" (Next) and "Pomiń ten krok" (Skip this step) are greyed out with a tooltip, "Włącz kamerę" (Turn on the camera) is the main button, nothing is said aloud, and the step starts again when the camera is back.
 tags: [calibration, camera, accessibility]
-status: draft
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-12-05
@@ -15,6 +15,7 @@ The author (2026-12-05, on the preview): when the camera is off at the start, or
 point in going through the calibration steps.
 
 Today (spec 011, spec 014 R11):
+
 - on the "Kamera" (Camera) step "Dalej" (Next) is always there, also after a refusal, an error, or "Wyłącz kamerę"
   (Turn off the camera);
 - in a step with the camera off, the step goes on as if nothing happened: its instruction is said aloud, "Dalej"
@@ -86,21 +87,22 @@ No change: nothing new is stored or sent. The camera starts only on a press of a
 
 # Acceptance criteria
 
-- [ ] On the "Kamera" (Camera) step, after a refusal or "Wyłącz kamerę" (Turn off the camera), "Dalej" (Next) is
+- [x] On the "Kamera" (Camera) step, after a refusal or "Wyłącz kamerę" (Turn off the camera), "Dalej" (Next) is
       greyed out and a press does nothing; "Włącz kamerę" (Turn on the camera) is the main button. With the camera
       running, "Dalej" (Next) works.
-- [ ] In the blink step, "Wyłącz kamerę" (Turn off the camera) greys out "Dalej" (Next) and "Pomiń ten krok" (Skip
+- [x] In the blink step, "Wyłącz kamerę" (Turn off the camera) greys out "Dalej" (Next) and "Pomiń ten krok" (Skip
       this step), shows the line of R3, and nothing is said aloud; the focus is on "Włącz kamerę" (Turn on the camera).
-- [ ] Hovering or tabbing to a greyed button shows "Najpierw włącz kamerę." (Turn on the camera first.).
-- [ ] "Włącz kamerę" (Turn on the camera) makes "Dalej" (Next) and "Pomiń ten krok" (Skip this step) work again, and
+- [x] Hovering or tabbing to a greyed button shows "Najpierw włącz kamerę." (Turn on the camera first.).
+- [x] "Włącz kamerę" (Turn on the camera) makes "Dalej" (Next) and "Pomiń ten krok" (Skip this step) work again, and
       the step's instruction is said again.
-- [ ] With the camera blocked, "Jak zezwolić na kamerę" (How to allow the camera) opens the camera help.
-- [ ] Hiding and showing the page in a step does not show the waiting state.
-- [ ] axe passes on the waiting state; `npm run verify` passes.
+- [x] With the camera blocked, "Jak zezwolić na kamerę" (How to allow the camera) opens the camera help.
+- [x] Hiding and showing the page in a step does not show the waiting state.
+- [x] axe passes on the waiting state; `npm run verify` passes.
 
 # Test plan
 
 Unit (Vitest), `calibration-page.spec.ts`, with the fake tracker:
+
 - R2: on the camera step, "Dalej" (Next) has `aria-disabled="true"` for `idle`, `error` and `starting`, and a click
   does not move on; for `running` it works.
 - R3: on a step, `idle` and `error` make "Dalej" (Next) and "Pomiń ten krok" (Skip this step) `aria-disabled`, still
