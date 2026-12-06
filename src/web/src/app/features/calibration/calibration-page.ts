@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import {
   Component,
   untracked,
@@ -10,6 +11,8 @@ import {
   viewChild,
 } from '@angular/core';
 import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatTooltip } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import { CountingService } from '../../core/counting/counting.service';
@@ -27,6 +30,9 @@ import { ProfileService } from '../../core/signals/profile.service';
 import type { FaceFrame } from '../../core/vision/face-frame';
 import { FACE_WORKER, FaceTrackerService } from '../../core/vision/face-tracker.service';
 import { createFaceWorker } from '../../core/vision/face-worker';
+import { cameraPermission, helpPlatform } from '../../core/vision/camera-permission';
+import { DIALOG_MOTION } from '../../shared/dialog-motion';
+import { CameraHelp, RETRY, type CameraHelpData } from '../counting/camera-help';
 import { ToastService } from '../../shared/toast/toast';
 
 /** The wizard's pages: an intro, the camera, one page per calibration step, the result (spec 011, R4). */
@@ -45,7 +51,7 @@ const isStep = (page: WizardPage): page is CalibrationStep =>
  */
 @Component({
   selector: 'app-calibration-page',
-  imports: [MatButton, RouterLink, TranslocoPipe],
+  imports: [MatButton, MatTooltip, RouterLink, TranslocoPipe],
   providers: [FaceTrackerService, { provide: FACE_WORKER, useValue: createFaceWorker }],
   templateUrl: './calibration-page.html',
   styleUrl: './calibration-page.css',
@@ -56,6 +62,8 @@ export class CalibrationPage {
   private readonly profiles = inject(ProfileService);
   private readonly counting = inject(CountingService);
   private readonly transloco = inject(TranslocoService);
+  private readonly dialog = inject(MatDialog);
+  private readonly doc = inject(DOCUMENT);
   private readonly video = viewChild.required<ElementRef<HTMLVideoElement>>('video');
   private readonly heading = viewChild<ElementRef<HTMLElement>>('stepHeading');
 
@@ -66,6 +74,22 @@ export class CalibrationPage {
   protected readonly error = this.tracker.error;
   protected readonly face = computed(() => this.tracker.frame()?.face ?? false);
   protected readonly cameraOn = computed(() => ['starting', 'running'].includes(this.status()));
+  /**
+   * Spec 022, R3: a calibration step waits while the camera is off; it learns nothing without frames, so it does not
+   * go on and says nothing aloud. A face out of view is not off (R9).
+   */
+  protected readonly waiting = computed(() => isStep(this.page()) && !this.cameraOn());
+  /**
+   * Spec 022, R2 and R3: "Dalej" (Next) and "Pomiń ten krok" (Skip this step) are greyed out: on the camera step until
+   * the camera runs, on a step while it waits.
+   */
+  protected readonly blocked = computed(
+    () => this.waiting() || (this.page() === 'camera' && this.status() !== 'running'),
+  );
+  /** Spec 022, R5: the browser blocks the camera, so the card says how to allow it. */
+  protected readonly denied = computed(
+    () => this.status() === 'error' && this.error() === 'denied',
+  );
   protected readonly skipped = signal<ReadonlySet<CalibrationStep>>(new Set());
   protected readonly saved = signal(false);
 
@@ -140,6 +164,9 @@ export class CalibrationPage {
     await this.tracker.start(this.video().nativeElement);
   }
 
+  /** The camera was turned off by hand, so turning it on reopens it (the worker is kept). */
+  private released = false;
+
   /** The camera button belongs to the camera step and every step after it, until the result (spec 014, R11). */
   protected readonly hasCameraButton = computed(() => {
     const page = this.page();
@@ -152,6 +179,7 @@ export class CalibrationPage {
    */
   protected turnOff(): void {
     this.tracker.release();
+    this.released = true;
     const page = this.page();
     if (isStep(page)) {
       this.recordings.update((r) => ({ ...r, [page]: [] }));
@@ -159,15 +187,20 @@ export class CalibrationPage {
     }
   }
 
-  /** Turns the camera on again; a step records from its start and says its instruction again, as on a return (R6). */
+  /**
+   * Turns the camera on (again); a step records from its start and says its instruction again, as on a return (spec
+   * 014 R6, spec 022 R4). After an error, or before any run, it starts the camera; after the button it reopens it.
+   */
   protected turnOn(): void {
-    if (this.status() === 'error') void this.startCamera();
-    else this.tracker.reopen();
+    if (this.released && this.status() !== 'error') this.tracker.reopen();
+    else void this.startCamera();
+    this.released = false;
     const page = this.page();
     if (isStep(page)) this.beginStep(page);
   }
 
   protected next(): void {
+    if (this.blocked()) return;
     this.go(this.index() + 1);
   }
 
@@ -176,6 +209,7 @@ export class CalibrationPage {
   }
 
   protected skip(): void {
+    if (this.blocked()) return;
     const page = this.page();
     if (isStep(page)) this.skipped.update((s) => new Set([...s, page]));
     this.go(this.index() + 1);
@@ -200,7 +234,8 @@ export class CalibrationPage {
   private go(index: number): void {
     const target = Math.max(0, Math.min(WIZARD.length - 1, index));
     const page = WIZARD[target];
-    if (isStep(page)) this.beginStep(page);
+    // Spec 022, R6: with the camera off a step says nothing aloud; it waits for the camera (R3).
+    if (isStep(page)) this.beginStep(page, this.cameraOn());
     this.saved.set(false);
     this.index.set(target);
     // The camera page asks for the camera at once (the click on Dalej (Next) is the user's gesture); the button
@@ -211,14 +246,37 @@ export class CalibrationPage {
   }
 
   /** Records a step again from its start, un-skips it, and says its instruction aloud (he listens). */
-  private beginStep(page: CalibrationStep): void {
+  private beginStep(page: CalibrationStep, speak = true): void {
     this.recordings.update((r) => ({ ...r, [page]: [] }));
     this.skipped.update((s) => new Set([...s].filter((x) => x !== page)));
     this.revision.update((n) => n + 1);
+    if (!speak) return;
     this.counting.listen(
       this.transloco.translate(`calibration.step.${page}.say`),
       this.transloco.getActiveLang(),
     );
+  }
+
+  /**
+   * Spec 022, R5 (spec 012, R4): the steps to allow the camera on this device; "Spróbuj ponownie" (Try again) turns
+   * the camera on as the button does.
+   */
+  protected async openCameraHelp(): Promise<void> {
+    const nav = this.doc.defaultView?.navigator;
+    const data: CameraHelpData = {
+      platform: helpPlatform(nav?.userAgent ?? '', nav?.maxTouchPoints ?? 0),
+      permission: await cameraPermission(nav?.permissions),
+    };
+    const ref = this.dialog.open<CameraHelp, CameraHelpData, string>(CameraHelp, {
+      ...DIALOG_MOTION,
+      data,
+      autoFocus: 'first-tabbable',
+      restoreFocus: '[data-testid="camera-help"]',
+      maxWidth: '32rem',
+    });
+    ref.afterClosed().subscribe((result) => {
+      if (result === RETRY && !this.cameraOn()) this.turnOn();
+    });
   }
 
   private add(step: CalibrationStep, frame: FaceFrame): void {
