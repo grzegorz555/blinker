@@ -12,7 +12,7 @@ generated:
 Branch: `feat/023-clear-yes-no`, after the author approves the spec. Gates: `npm run verify`. The e2e checks go to
 `e2e/counting.e2e.ts` and `e2e/calibration.e2e.ts` in the next e2e pass.
 
-- [ ] **T1 [opus]: Yes and no in the detector and the calibration.** `detector.ts`: the nod keeps its peak and ends
+- [x] **T1 [opus]: Yes and no in the detector and the calibration.** `detector.ts`: the nod keeps its peak and ends
       when the pitch has come back by half of it (R1). `fit.ts`: the nod window from his nods (R2); the shake amplitude
       from the median of his swing peaks (R3). Tests: a recording built from the numbers of the 2026-12-07 diagnostics
       (nods that settle 3° lower, a 2-second nod, shakes of ±11° with one 40° turn in the shake step) gives NOD and

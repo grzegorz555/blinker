@@ -312,6 +312,61 @@ describe('fitProfile (spec 011, R5)', () => {
     expect(learnt).toEqual(['neutral', 'shake']);
   });
 
+  it('learns the nod window from his slow nods (spec 023, R2)', () => {
+    // Two nods of 2 s each: 1.5 × 2 s, clamped to 3 s.
+    const slow = record(6000, {
+      ...rest,
+      pitch: pulses(
+        [
+          [300, 2300, -15],
+          [3300, 5300, -15],
+        ],
+        -5,
+      ),
+    });
+    const fitted = fitProfile({ neutral, nod: slow }, P).profile;
+    expect(fitted.nod.windowMs).toBe(3000);
+    expect(countDetected('nod', slow, fitted)).toBe(2);
+    expect(countDetected('nod', slow, { ...fitted, nod: { ...fitted.nod, windowMs: 1200 } })).toBe(
+      0,
+    );
+  });
+
+  it('a quick nod keeps the window at its minimum of 1.2 s', () => {
+    const quick = record(3000, {
+      ...rest,
+      pitch: pulses(
+        [
+          [300, 600, -15],
+          [1500, 1800, -15],
+        ],
+        -5,
+      ),
+    });
+    expect(fitProfile({ neutral, nod: quick }, P).profile.nod.windowMs).toBe(1200);
+  });
+
+  it('learns his shake from his swings, not from one wide turn (spec 023, R3)', () => {
+    // 2026-12-07: his "no" swings about ±11°; the shake step also caught one 40° turn.
+    const swings: [number, number, number][] = [
+      [300, 500, 8 - 11],
+      [500, 700, 8 + 11],
+      [700, 900, 8 - 11],
+      [2500, 3500, 8 + 40],
+      [5100, 5300, 8 - 11],
+      [5300, 5500, 8 + 11],
+      [5500, 5700, 8 - 11],
+    ];
+    const shake = record(6500, { pitch: () => -5, yaw: pulses(swings, 8) });
+    const fitted = fitProfile({ neutral, shake }, P).profile;
+    expect(fitted.shake.amplitude).toBe(5.5);
+    expect(countDetected('shake', shake, fitted)).toBe(2);
+    // The old rule (half the 95th percentile) gave 20°, and none of his shakes counted.
+    expect(
+      countDetected('shake', shake, { ...fitted, shake: { ...fitted.shake, amplitude: 20 } }),
+    ).toBe(0);
+  });
+
   it('clamps to the safe ranges', () => {
     const huge = record(2000, { pitch: pulses([[300, 800, 170]]) });
     expect(fitProfile({ nod: huge }, P).profile.nod.amplitude).toBe(45);

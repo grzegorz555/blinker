@@ -114,6 +114,19 @@ describe('detector: head signals', () => {
     expect(signals(record(2000, { pitch: pulse(400, 900, -18) }), profile)).toEqual(['NOD']);
   });
 
+  it('a nod after which the head settles lower is NOD: it ends at half its peak (spec 023, R1)', () => {
+    // 2026-12-07: his nod 4.2° down; the head goes 9.3° down and rests 3° lower than before.
+    const profile = { ...P, nod: { amplitude: 4.2, direction: -1 as const, windowMs: 1200 } };
+    const pitch = (t: number) => (t < 400 ? 0 : t < 700 ? -9.3 : -3);
+    expect(signals(record(2000, { pitch }), profile)).toEqual(['NOD']);
+  });
+
+  it('a head that goes down and stays near its peak is not a nod', () => {
+    const profile = { ...P, nod: { amplitude: 4.2, direction: -1 as const, windowMs: 1200 } };
+    const pitch = (t: number) => (t < 400 ? 0 : t < 700 ? -9.3 : -6);
+    expect(signals(record(3000, { pitch }), profile)).toEqual([]);
+  });
+
   it('left then right within the window is SHAKE, once', () => {
     const yaw = pulses([
       [300, 500, -15],

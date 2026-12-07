@@ -79,6 +79,8 @@ export interface DetectorState {
   readonly hand: HandPhase;
   /** The nod: when the head left neutral (pitch), or null at rest; and whether the yaw passed half the hand (R3). */
   readonly nodSince: number | null;
+  /** The furthest the pitch went in the nod's direction (spec 023, R1: the nod ends at half of it). */
+  readonly nodPeak: number;
   readonly nodTurned: boolean;
   /** The sides the head passed in the shake window, newest last: -1 or 1 with their time. */
   readonly shakeSides: readonly { readonly side: -1 | 1; readonly at: number }[];
@@ -98,6 +100,7 @@ export const INITIAL_DETECTOR: DetectorState = {
   closedDown: 0,
   hand: IDLE,
   nodSince: null,
+  nodPeak: 0,
   nodTurned: false,
   shakeSides: [],
   rightSince: null,
@@ -206,18 +209,20 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
   }
 
   if (head) {
-    // Nod: away (in his direction, if known) and back within the window. A nod with the head turned past half the hand
-    // is his glance at his hand tilting the head down, not "yes" (spec 015, R3): a nod has no side.
+    // Nod: away (in his direction, if known) and back within the window. Back means half the way from his neutral to the
+    // nod's peak (spec 023, R1), so a head that settles a little lower after his nod still ends it. A nod with the head
+    // turned past half the hand is his glance at his hand tilting the head down, not "yes" (spec 015, R3).
     const turned = Math.abs(yaw) >= profile.hand.amplitude / 2;
     const nodAway =
       profile.nod.direction === 0 ? Math.abs(pitch) : Math.max(0, pitch * profile.nod.direction);
     if (s.nodSince === null) {
-      if (nodAway >= profile.nod.amplitude) s = { ...s, nodSince: t, nodTurned: turned };
-    } else if (Math.abs(pitch) <= profile.nod.amplitude / 2) {
+      if (nodAway >= profile.nod.amplitude)
+        s = { ...s, nodSince: t, nodPeak: nodAway, nodTurned: turned };
+    } else if (nodAway <= s.nodPeak / 2) {
       if (t - s.nodSince <= profile.nod.windowMs && !(s.nodTurned || turned)) fired.push('NOD');
-      s = { ...s, nodSince: null, nodTurned: false };
-    } else if (turned) {
-      s = { ...s, nodTurned: true };
+      s = { ...s, nodSince: null, nodPeak: 0, nodTurned: false };
+    } else {
+      s = { ...s, nodPeak: Math.max(s.nodPeak, nodAway), nodTurned: s.nodTurned || turned };
     }
 
     // Shake: past the amplitude on one side, then the other, within the window.
@@ -282,6 +287,7 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
     s = {
       ...s,
       nodSince: null,
+      nodPeak: 0,
       nodTurned: false,
       shakeSides: [],
       rightSince: null,
