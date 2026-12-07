@@ -47,7 +47,7 @@ describe('SignalCue (spec 012, R3)', () => {
     expect(tones.map((t) => t.hz)).toEqual(CUES.NOD.map((c) => c.hz));
     expect(tones[1].start).toBeGreaterThan(tones[0].stop);
     expect(tones.every((t) => t.stop - t.start < 0.3)).toBe(true);
-    expect(new Set(Object.values(CUES).map((c) => JSON.stringify(c))).size).toBe(6);
+    expect(new Set(Object.values(CUES).map((c) => JSON.stringify(c))).size).toBe(5);
   });
 
   it('ROW_READY (spec 012, R7): a rising three-note chime, unlike the two-note yes', () => {
@@ -77,12 +77,12 @@ describe('SignalCue (spec 012, R3)', () => {
   });
 
   it('never throws: without audio, or when the browser refuses', () => {
-    expect(() => setup(() => null).cue.play('RIGHT')).not.toThrow();
+    expect(() => setup(() => null).cue.play('SHAKE')).not.toThrow();
     TestBed.resetTestingModule();
     expect(() =>
       setup(() => {
         throw new Error('NotAllowed');
-      }).cue.play('RIGHT'),
+      }).cue.play('SHAKE'),
     ).not.toThrow();
   });
 });

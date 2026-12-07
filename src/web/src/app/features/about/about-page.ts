@@ -7,7 +7,7 @@ import { RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 /** The signals in the order of the user guide; each key is `about.signal.<name>`. */
-export const ABOUT_SIGNALS = ['blink', 'hand', 'nod', 'shake', 'right'] as const;
+export const ABOUT_SIGNALS = ['blink', 'hand', 'nod', 'shake', 'read'] as const;
 
 @Component({
   selector: 'app-about-page',

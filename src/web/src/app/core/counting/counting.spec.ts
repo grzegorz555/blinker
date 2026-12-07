@@ -310,12 +310,38 @@ describe('the space: a nod without a number (author, 2026-11-13)', () => {
     expect(state.notice).toEqual({ key: 'counting.undoneSpace' });
   });
 
-  it('adds nothing on an empty sentence or after a space, and says so', () => {
-    expect(run([N]).state.notice).toEqual({ key: 'counting.spaceNotAdded' });
-    expect(run([N]).state.sentence.text).toBe('');
-    const { state } = run([N, N], fixture('column.waiting'));
+  it('a nod on an empty sentence adds nothing: there is nothing to read (spec 023, R11)', () => {
+    const { state, effects } = run([N]);
+    expect(state.sentence.text).toBe('');
+    expect(state.name).toBe('column.waiting');
+    expect(state.notice).toEqual({ key: 'counting.nothingToSpeak' });
+    expect(effects.some((e) => e.type === 'speak')).toBe(false);
+  });
+
+  it('a second nod after a space asks "Przeczytać na głos?" (Read it aloud?), no second space (spec 023, R10)', () => {
+    const { state, effects } = run([N, N], fixture('column.waiting'));
     expect(state.sentence.text).toBe('AB ');
-    expect(state.notice).toEqual({ key: 'counting.spaceNotAdded' });
+    expect(state.name).toBe('speak.asking');
+    expect(texts(effects, 'ask').at(-1)).toEqual({ key: 'counting.askSpeak' });
+    expect(effects.some((e) => e.type === 'speak')).toBe(false);
+  });
+
+  it('three nods after a word: a space, the question, then the reading', () => {
+    const { state, effects } = run([N, N, N], fixture('column.waiting'));
+    expect(state.name).toBe('speaking');
+    expect(effects.filter((e) => e.type === 'speak')).toEqual([{ type: 'speak', text: 'AB' }]);
+  });
+
+  it('a shake on the question goes back to writing; the sentence and its space stay', () => {
+    const { state, effects } = run([N, N, X], fixture('column.waiting'));
+    expect(state.name).toBe('column.waiting');
+    expect(state.sentence.text).toBe('AB ');
+    expect(effects.some((e) => e.type === 'speak')).toBe(false);
+  });
+
+  it('after a rejected number the second nod also asks to read', () => {
+    const { state } = run([N, B, X, N], fixture('column.waiting'));
+    expect(state.name).toBe('speak.asking');
   });
 
   it('a nod while giving a row adds nothing', () => {

@@ -13,13 +13,13 @@ export const CALIBRATION_STEPS = ['neutral', 'blink', 'hand', 'nod', 'shake', 'r
 export type CalibrationStep = (typeof CALIBRATION_STEPS)[number];
 export type Recordings = Partial<Record<CalibrationStep, readonly FaceFrame[]>>;
 
-/** What each movement step should produce, and how many times we ask for it. */
+/** What each movement step should produce, and how many times we ask for it. `right` is his right hand (spec 023). */
 export const STEP_SIGNAL: Record<Exclude<CalibrationStep, 'neutral'>, FaceSignal> = {
   blink: 'BLINK',
   hand: 'HAND',
   nod: 'NOD',
   shake: 'SHAKE',
-  right: 'RIGHT',
+  right: 'HAND',
 };
 export const STEP_REPEATS: Record<Exclude<CalibrationStep, 'neutral'>, number> = {
   blink: 3,
@@ -96,6 +96,56 @@ function peak(values: readonly number[]): number {
   if (Number.isNaN(size)) return Number.NaN;
   const big = values.filter((v) => Math.abs(v) >= size * 0.8);
   return Math.sign(percentile(big, 50)) * size;
+}
+
+/** Spec 023, R2: the nod window is 1.5 × his longest nod, within these bounds (ms). */
+export const NOD_WINDOW = { factor: 1.5, min: 1200, max: 3000 } as const;
+
+/**
+ * How long each nod takes (spec 023, R2), measured as the detector sees it: from the pitch passing the amplitude in his
+ * direction to its coming back to half of the nod's peak (R1). `v` is the pitch from neutral, signed his way.
+ */
+export function nodDurations(
+  away: readonly { readonly t: number; readonly v: number }[],
+  amplitude: number,
+): number[] {
+  const out: number[] = [];
+  let open: { since: number; peak: number } | null = null;
+  for (const { t, v } of away) {
+    if (!open) {
+      if (v >= amplitude) open = { since: t, peak: v };
+    } else if (v <= open.peak / 2) {
+      out.push(t - open.since);
+      open = null;
+    } else {
+      open.peak = Math.max(open.peak, v);
+    }
+  }
+  return out;
+}
+
+/**
+ * The peaks of his swings (spec 023, R3): each run of the yaw on one side of neutral, from crossing to crossing, gives
+ * the size of its peak. Runs under `min` are the head at rest, not a swing.
+ */
+export function swingPeaks(yaw: readonly number[], min: number): number[] {
+  const out: number[] = [];
+  let side = 0;
+  let top = 0;
+  const close = () => {
+    if (side !== 0 && top >= min) out.push(top);
+  };
+  for (const v of yaw) {
+    const s = Math.sign(v);
+    if (s !== 0 && s !== side) {
+      close();
+      side = s;
+      top = 0;
+    }
+    top = Math.max(top, Math.abs(v));
+  }
+  close();
+  return out;
 }
 
 /**
@@ -179,27 +229,34 @@ export function fitProfile(
     learnt.push('blink');
   }
 
-  const nod = withFace(recordings.nod).map((f) => (f.head?.pitch ?? 0) - p.neutral.pitch);
+  const nodFrames = withFace(recordings.nod);
+  const nod = nodFrames.map((f) => (f.head?.pitch ?? 0) - p.neutral.pitch);
   const nodPeak = peak(nod);
   if (Math.abs(nodPeak) >= MIN_CONTRAST.angle) {
-    p = {
-      ...p,
-      nod: {
-        ...p.nod,
-        amplitude: round(clamp(Math.abs(nodPeak) / 2, L.amplitude), 1),
-        direction: Math.sign(nodPeak) as -1 | 1,
-      },
-    };
+    const amplitude = round(clamp(Math.abs(nodPeak) / 2, L.amplitude), 1);
+    const direction = Math.sign(nodPeak) as -1 | 1;
+    // How long his nods take (R2): a slow nod is still his "yes".
+    const ms = nodDurations(
+      nodFrames.map((f, i) => ({ t: f.timestamp, v: nod[i] * direction })),
+      amplitude,
+    );
+    const windowMs = ms.length
+      ? Math.round(clamp(Math.max(...ms) * NOD_WINDOW.factor, [NOD_WINDOW.min, NOD_WINDOW.max]))
+      : p.nod.windowMs;
+    p = { ...p, nod: { ...p.nod, amplitude, direction, windowMs } };
     learnt.push('nod');
   }
 
+  // His shake (R3): the median of the peaks of his swings, so one wide turn in the step does not set it.
   const shake = withFace(recordings.shake).map((f) => (f.head?.yaw ?? 0) - p.neutral.yaw);
-  const shakeSize = percentile(shake.map(Math.abs), 95);
+  const shakeSize = percentile(swingPeaks(shake, MIN_CONTRAST.angle), 50);
   if (shakeSize >= MIN_CONTRAST.angle) {
     p = { ...p, shake: { ...p.shake, amplitude: round(clamp(shakeSize / 2, L.amplitude), 1) } };
     learnt.push('shake');
   }
 
+  // His right hand (spec 023, R8): a quick turn of the head to his right, learnt like his left hand from the signed
+  // peak of the yaw.
   const right = withFace(recordings.right).map((f) => (f.head?.yaw ?? 0) - p.neutral.yaw);
   const rightPeak = peak(right);
   if (Math.abs(rightPeak) >= MIN_CONTRAST.angle) {
@@ -207,16 +264,16 @@ export function fitProfile(
       ...p,
       right: {
         ...p.right,
-        amplitude: round(clamp(Math.abs(rightPeak) * 0.6, L.amplitude), 1),
+        amplitude: round(clamp(Math.abs(rightPeak) / 2, L.amplitude), 1),
         direction: Math.sign(rightPeak) as -1 | 1,
       },
     };
     learnt.push('right');
   }
 
-  // His glance at his hand (spec 015, R8): a quick turn of the head, learnt like head right from the signed peak of the
-  // yaw. After head right, because a side that a known head right uses is refused: the same turn cannot mean both.
-  // A head right that is only the guess of the defaults never refuses a real glance; it moves to the other side.
+  // His glance at his left hand (spec 015, R8): learnt like the right hand from the signed peak of the yaw. After the
+  // right hand, because the side of a known right hand is refused (spec 023, R8): his two hands are on opposite sides.
+  // A right hand that is only the guess of the defaults never refuses a real glance; it moves to the other side.
   const rightKnown = learnt.includes('right') || previousCalibrated;
   const hand = withFace(recordings.hand).map((f) => ({
     yaw: (f.head?.yaw ?? 0) - p.neutral.yaw,
@@ -245,7 +302,7 @@ export function fitProfile(
     };
     learnt.push('hand');
   } else if (p.hand.direction === p.right.direction) {
-    // Head right was learnt on the side his hand had: his left is the other way from his right (R7).
+    // His right hand was learnt on the side his left hand had: his left is the other way from his right (R7).
     p = { ...p, hand: { ...p.hand, direction: -p.right.direction as -1 | 1 } };
   }
   learnt.sort((a, b) => CALIBRATION_STEPS.indexOf(a) - CALIBRATION_STEPS.indexOf(b));

@@ -90,11 +90,12 @@ export class CalibrationPage {
       .slice(-3)
       .reverse();
   });
-  /** His last 2 movements of the head in the hand step, newest first, judged by the profile fitted so far. */
+  /** His last 2 movements of the head in a hand step (left or right, spec 023), newest first, judged by the profile fitted so far. */
   protected readonly handMoves = computed(() => {
     this.revision();
-    if (this.page() !== 'hand') return [];
-    return headReports(this.recordings().hand ?? [], this.fit().profile)
+    const page = this.page();
+    if (page !== 'hand' && page !== 'right') return [];
+    return headReports(this.recordings()[page] ?? [], this.fit().profile)
       .slice(-2)
       .reverse();
   });
