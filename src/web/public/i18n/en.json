@@ -68,7 +68,7 @@
         "undo": "Undo"
       },
       "space": "Space",
-      "hintColumn": "Nod without a number = space (end of a word) · Shake your head = undo the last letter",
+      "hintColumn": "Nod without a number = space (end of a word) · A second nod = read it aloud? · Shake your head = undo the last letter",
       "hintPause": "A pause = go on · Shake your head = start over",
       "phrase": "Phrase:"
     },
@@ -157,7 +157,7 @@
       "hand": "A look at a hand (a quick turn of the head to the left or right and back): +5.",
       "nod": "A nod: yes; without a number it is a space.",
       "shake": "A head shake: no; it undoes the last letter.",
-      "right": "Head right: read the sentence aloud."
+      "read": "A second nod after a space: asks “Read it aloud?”; a third one reads the sentence."
     },
     "privacyTitle": "Privacy",
     "privacy": "Everything stays on this device. The camera picture is never sent or saved anywhere.",

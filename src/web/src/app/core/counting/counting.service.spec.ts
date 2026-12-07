@@ -178,7 +178,7 @@ describe('CountingService', () => {
   it('reports no-local-voice when the device has no voice for the language', () => {
     const { service, speaker } = setup(true);
     speaker.result = 'no-local-voice';
-    service.send({ type: 'NOD' }); // "Bez spacji…" is said
+    service.send({ type: 'NOD' }); // "Zdanie jest puste" (The sentence is empty) is said
     expect(service.speakResult()).toBe('no-local-voice');
   });
 

@@ -61,7 +61,7 @@ test.describe('Kalibracja (Calibration)', () => {
     await expectNoA11yViolations(page);
     // Spec 015: one hand step, a quick turn of the head to his left hand (no step for his right hand).
     await next(page);
-    await expect(heading(page)).toHaveText('Ręka (+5)');
+    await expect(heading(page)).toHaveText('Lewa ręka (+5)');
     await expect(page.getByTestId('instruction')).toContainText('lewej ręki');
     await expect(page.getByTestId('detected')).toHaveText('Wykryto 0 z 2');
     await expect
@@ -71,7 +71,7 @@ test.describe('Kalibracja (Calibration)', () => {
     await next(page);
     await expect(heading(page)).toHaveText('Skinienie (tak)');
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Pomiń ten krok' }).click();
-    await expect(heading(page)).toHaveText('Głowa w prawo (koniec)');
+    await expect(heading(page)).toHaveText('Prawa ręka (+5)');
     await next(page);
     await expect(heading(page)).toHaveText('Wynik');
     await expect(page.getByTestId('results')).toContainText('Pominięto');

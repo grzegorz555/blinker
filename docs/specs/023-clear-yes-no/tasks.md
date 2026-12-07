@@ -24,7 +24,7 @@ Branch: `feat/023-clear-yes-no`, after the author approves the spec. Gates: `npm
       the opposite-side rule (R8); new strings in en and pl. Tests: a turn to his right and back is HAND; a long look to
       the right is nothing; a shake is not a hand on either side; a stored profile with `holdMs` still validates (R9).
       _To understand:_ keeping a stored format working when the meaning of a field changes.
-- [ ] **T3 [sonnet]: A second nod asks to read.** `counting.ts`: in `column.waiting` and `column.rejected`, a nod on a
+- [x] **T3 [sonnet]: A second nod asks to read.** `counting.ts`: in `column.waiting` and `column.rejected`, a nod on a
       sentence ending with a space goes to `speak.asking` (R10); an empty sentence says `counting.nothingToSpeak` (R11).
       The `r` key and the signal panel button stay (R12). Tests: the table rows for both states; three nods after a
       letter read the sentence.

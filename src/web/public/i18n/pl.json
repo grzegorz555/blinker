@@ -68,7 +68,7 @@
         "undo": "Cofnij"
       },
       "space": "Spacja",
-      "hintColumn": "Kiwnij bez liczby = spacja (koniec słowa) · Pokręć głową = cofnij literę",
+      "hintColumn": "Kiwnij bez liczby = spacja (koniec słowa) · Drugie kiwnięcie = przeczytać? · Pokręć głową = cofnij literę",
       "hintPause": "Przerwa = dalej · Pokręć głową = od nowa",
       "phrase": "Zwrot:"
     },
@@ -157,7 +157,7 @@
       "hand": "Spojrzenie na rękę (szybki obrót głowy w lewo albo w prawo i z powrotem): +5.",
       "nod": "Skinienie: tak; bez liczby to spacja.",
       "shake": "Kręcenie głową: nie; cofa ostatnią literę.",
-      "right": "Głowa w prawo: przeczytaj zdanie."
+      "read": "Drugie skinienie po spacji: pyta „Przeczytać na głos?”; trzecie czyta zdanie."
     },
     "privacyTitle": "Prywatność",
     "privacy": "Wszystko zostaje na tym urządzeniu. Obraz z kamery nie jest nigdzie wysyłany ani zapisywany.",
