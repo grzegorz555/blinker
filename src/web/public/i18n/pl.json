@@ -82,8 +82,8 @@
       "nodShort": "tak",
       "shake": "Kręcenie głową:",
       "shakeShort": "nie",
-      "right": "Głowa w prawo:",
-      "rightShort": "koniec"
+      "right": "Koniec zdania:",
+      "rightShort": "czytaj"
     },
     "voice": {
       "speaking": "Czytam na głos…",
@@ -154,7 +154,7 @@
     "signalsTitle": "Sygnały",
     "signal": {
       "blink": "Mocne mrugnięcie: +1.",
-      "hand": "Spojrzenie na rękę (szybki obrót głowy w lewo i z powrotem): +5.",
+      "hand": "Spojrzenie na rękę (szybki obrót głowy w lewo albo w prawo i z powrotem): +5.",
       "nod": "Skinienie: tak; bez liczby to spacja.",
       "shake": "Kręcenie głową: nie; cofa ostatnią literę.",
       "right": "Głowa w prawo: przeczytaj zdanie."
@@ -461,8 +461,7 @@
       "BLINK": "Mocne mrugnięcie (+1)",
       "HAND": "Spojrzenie na rękę (+5)",
       "NOD": "Skinienie (tak)",
-      "SHAKE": "Kręcenie głową (nie)",
-      "RIGHT": "Głowa w prawo (koniec)"
+      "SHAKE": "Kręcenie głową (nie)"
     },
     "errorDetail": "Szczegóły techniczne: {{detail}}",
     "closure": {
@@ -488,10 +487,9 @@
       "values": "{{ms}} ms; głowa od pozycji spoczynkowej: obrót {{yaw}}°, skłon {{pitch}}°:",
       "verdict": {
         "hand": "spojrzenie na rękę zaliczone",
-        "small": "w stronę ręki, za mały",
+        "small": "za mały",
         "slow": "za wolny (trzymany dłużej niż okno)",
         "shake": "kręcenie głową (druga strona zaraz potem)",
-        "otherSide": "nie w stronę ręki",
         "tooSoon": "spojrzenie na rękę, za szybko po poprzednim sygnale (niezaliczone)"
       },
       "profile": "Spojrzenie na rękę się liczy, gdy głowa obróci się o {{amplitude}}° w lewo osoby (znak obrotu {{direction}}, skłon {{pitch}}°) i wróci w ciągu {{windowMs}} ms."
@@ -500,7 +498,7 @@
   "calibration": {
     "stepOf": "Krok {{n}} z {{total}}",
     "intro": {
-      "what": "Blinker poznaje sygnały: mocne mrugnięcie, spojrzenie na rękę, skinienie, kręcenie głową i głowę w prawo. To kilka krótkich kroków, razem około 2 minut. Żaden krok nie ma limitu czasu.",
+      "what": "Blinker poznaje sygnały: mocne mrugnięcie, spojrzenie na lewą i na prawą rękę, skinienie i kręcenie głową. To kilka krótkich kroków, razem około 2 minut. Żaden krok nie ma limitu czasu.",
       "setup": "Ustaw urządzenie tak jak do rozmowy: na statywie, na wprost twarzy, w zwykłym świetle."
     },
     "camera": {
@@ -527,7 +525,7 @@
         "say": "Trzy mocne mrugnięcia."
       },
       "hand": {
-        "title": "Ręka (+5)",
+        "title": "Lewa ręka (+5)",
         "do": "Poproś o szybki obrót głowy w stronę lewej ręki i powrót do ekranu. Dwa razy.",
         "say": "Spójrz szybko na swoją lewą rękę i wróć głową do ekranu. Dwa razy."
       },
@@ -542,9 +540,9 @@
         "say": "Pokręć głową. Dwa razy."
       },
       "right": {
-        "title": "Głowa w prawo (koniec)",
-        "do": "Poproś o obrót głowy w prawo (prawa strona osoby), chwilę przytrzymany, i powrót. Dwa razy.",
-        "say": "Obróć głowę w prawo, przytrzymaj i wróć. Dwa razy."
+        "title": "Prawa ręka (+5)",
+        "do": "Poproś o szybki obrót głowy w stronę prawej ręki i powrót do ekranu. Dwa razy.",
+        "say": "Spójrz szybko na swoją prawą rękę i wróć głową do ekranu. Dwa razy."
       }
     },
     "faceYes": "Twarz w kadrze",

@@ -73,7 +73,7 @@ the next blink is 1 again. That only needs the shake to be detected. It does not
 - **R8. Kalibracja (Calibration) learns the right hand.** The "Głowa w prawo" (Head right) step becomes "Prawa ręka"
   (Right hand): "Spójrz na prawą rękę i wróć" (Glance at your right hand and come back), learnt like the left hand from
   the signed peak of the yaw. The left-hand step and the right-hand step must be on opposite sides: a right-hand step on
-  the side of a learnt left hand is refused, as head right refused the hand before. The step checks itself with "Wykryto
+  the side of a learnt left hand is refused: the left-hand step on the side of a known right hand learns nothing, as head right refused the hand before. The step checks itself with "Wykryto
   n z k" (Detected n of k), as today.
 - **R9. A stored profile keeps working.** The profile keeps `version: 1`. The `right` block now means his right hand
   (amplitude and side, with an optional `windowMs`; a missing one is the default 1500 ms). Its old `holdMs` is read and

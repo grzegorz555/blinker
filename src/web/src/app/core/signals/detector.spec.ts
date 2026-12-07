@@ -136,16 +136,17 @@ describe('detector: head signals', () => {
     expect(signals(record(2000, { yaw }))).toEqual(['SHAKE']);
   });
 
-  it('a head right held and back is RIGHT, not a shake', () => {
-    expect(signals(record(2000, { yaw: pulse(300, 900, 25) }))).toEqual(['RIGHT']);
+  it('a quick turn to his right and back is HAND: his right hand (spec 023, R6)', () => {
+    expect(signals(record(2000, { yaw: pulse(300, 900, 25) }))).toEqual(['HAND']);
   });
 
-  it('a head turn to his left is not RIGHT (it is his hand, spec 015)', () => {
+  it('a quick turn to his left and back is HAND too (spec 015)', () => {
     expect(signals(record(2000, { yaw: pulse(300, 900, -25) }))).toEqual(['HAND']);
   });
 
-  it('a quick flick right (shorter than the hold) is not RIGHT', () => {
-    expect(signals(record(2000, { yaw: pulse(300, 400, 25) }))).toEqual([]);
+  it('a look to his right held past the window is nothing: no RIGHT any more (spec 023, R6, R7)', () => {
+    // 2026-12-07: his head turned 43° to his right for 3.8 s (he was looking at someone) gave RIGHT.
+    expect(signals(record(5000, { yaw: pulse(300, 4100, 43) }))).toEqual([]);
   });
 
   it('the neutral pose is subtracted: a head resting turned 15° is quiet', () => {
@@ -206,7 +207,7 @@ describe('detector: his strong-blink cue', () => {
 });
 
 // His numbers, measured in Diagnostyka (Diagnostics) on 2026-11-17 (spec 015): neutral yaw 4.9°, pitch 5.7°; nod 7.7°,
-// direction 1; shake 16°; head right 34°, direction -1; his glance at his left hand 44–65° of yaw and 8–9° of pitch
+// direction 1; shake 16°; head right 34°, direction -1 (his right hand since spec 023); his glance at his left hand 44–65° of yaw and 8–9° of pitch
 // down. His left is yaw +1 (the other way from his right).
 const HIS = { yaw: 4.9, pitch: 5.7 };
 const HIM: SignalProfile = {
@@ -215,7 +216,7 @@ const HIM: SignalProfile = {
   hand: { amplitude: 25, direction: 1, pitch: 0, windowMs: 1500 },
   nod: { amplitude: 7.7, direction: 1, windowMs: 1200 },
   shake: { amplitude: 16, windowMs: 1500 },
-  right: { amplitude: 34, direction: -1, holdMs: 300 },
+  right: { amplitude: 34, direction: -1, windowMs: 1500 },
 };
 /** A turn of the head from his neutral (degrees, his sign) between `from` and `to` ms. */
 const turn = (from: number, to: number, deg: number) => pulse(from, to, HIS.yaw + deg, HIS.yaw);
@@ -256,8 +257,12 @@ describe('detector: his look at his hand is a quick turn of the head to his left
     expect(his(hisRecord(2500, { yaw: turn(300, 900, 20) }))).toEqual([]);
   });
 
-  it('a turn to his right (head right) is RIGHT, not HAND', () => {
-    expect(his(hisRecord(2500, { yaw: turn(300, 900, -40) }))).toEqual(['RIGHT']);
+  it('a quick turn to his right is his right hand: HAND (spec 023, R6)', () => {
+    expect(his(hisRecord(2500, { yaw: turn(300, 900, -40) }))).toEqual(['HAND']);
+  });
+
+  it('a turn to his right under its own amplitude (34°) is nothing', () => {
+    expect(his(hisRecord(2500, { yaw: turn(300, 900, -30) }))).toEqual([]);
   });
 
   it('the turn must come back within half of the amplitude: stopping at 15° is not back yet', () => {
@@ -318,6 +323,17 @@ describe('detector: a hand is one side only; a shake wins (spec 015, R2)', () =>
       [
         [300, 500, HIS.yaw - 20],
         [550, 800, HIS.yaw + 40],
+      ],
+      HIS.yaw,
+    );
+    expect(his(hisRecord(2500, { yaw }))).toEqual(['SHAKE']);
+  });
+
+  it('right hand past its amplitude, then left past the shake amplitude within the settle, is SHAKE only', () => {
+    const yaw = pulses(
+      [
+        [300, 600, HIS.yaw - 40],
+        [650, 850, HIS.yaw + 20],
       ],
       HIS.yaw,
     );
@@ -409,9 +425,9 @@ describe('detector: the report of each movement of the head (spec 015, R9)', () 
     expect(r.ms).toBeLessThanOrEqual(640);
   });
 
-  it('the peaks keep their sign: a head right is negative, otherSide, RIGHT', () => {
+  it('the peaks keep their sign: his right hand is negative, hand, HAND', () => {
     const [r] = reports(hisRecord(2500, { yaw: turn(300, 900, -40), pitch: tilt(300, 900, -3) }));
-    expect(r).toMatchObject({ signal: 'RIGHT', verdict: 'otherSide' });
+    expect(r).toMatchObject({ signal: 'HAND', verdict: 'hand' });
     expect(r.yaw).toBeCloseTo(-40);
     expect(r.pitch).toBeCloseTo(-3);
   });

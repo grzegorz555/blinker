@@ -18,7 +18,7 @@ Branch: `feat/023-clear-yes-no`, after the author approves the spec. Gates: `npm
       (nods that settle 3° lower, a 2-second nod, shakes of ±11° with one 40° turn in the shake step) gives NOD and
       SHAKE; a glance at the hand is still not a shake (R4).
       _To understand:_ an absolute threshold against a threshold relative to the movement's own peak.
-- [ ] **T2 [opus]: A hand on both sides.** `profile.ts`: `right` is the right hand, an optional `windowMs`, the old
+- [x] **T2 [opus]: A hand on both sides.** `profile.ts`: `right` is the right hand, an optional `windowMs`, the old
       `holdMs` ignored (R9). `detector.ts`: HAND on either side with its own amplitude and the window, no RIGHT, the
       settle of spec 015 R2 for both sides (R6, R7). `fit.ts` and `calibration-page`: the "Prawa ręka" (Right hand) step,
       the opposite-side rule (R8); new strings in en and pl. Tests: a turn to his right and back is HAND; a long look to

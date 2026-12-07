@@ -277,7 +277,7 @@ describe('fitProfile (spec 011, R5)', () => {
     expect(countDetected('nod', nod, profile)).toBe(2);
   });
 
-  it('learns which way his right is, and its size', () => {
+  it('learns which way his right hand is, and its size: half its peak (spec 023, R8)', () => {
     const right = record(3000, {
       pitch: () => -5,
       yaw: pulses(
@@ -290,7 +290,7 @@ describe('fitProfile (spec 011, R5)', () => {
     });
     const { profile } = fitProfile({ neutral, right }, P);
     expect(profile.right.direction).toBe(-1);
-    expect(profile.right.amplitude).toBeCloseTo(18, 1);
+    expect(profile.right.amplitude).toBe(15); // half of 30° from his neutral 8°
     expect(countDetected('right', right, profile)).toBe(2);
   });
 

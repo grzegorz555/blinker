@@ -13,13 +13,13 @@ export const CALIBRATION_STEPS = ['neutral', 'blink', 'hand', 'nod', 'shake', 'r
 export type CalibrationStep = (typeof CALIBRATION_STEPS)[number];
 export type Recordings = Partial<Record<CalibrationStep, readonly FaceFrame[]>>;
 
-/** What each movement step should produce, and how many times we ask for it. */
+/** What each movement step should produce, and how many times we ask for it. `right` is his right hand (spec 023). */
 export const STEP_SIGNAL: Record<Exclude<CalibrationStep, 'neutral'>, FaceSignal> = {
   blink: 'BLINK',
   hand: 'HAND',
   nod: 'NOD',
   shake: 'SHAKE',
-  right: 'RIGHT',
+  right: 'HAND',
 };
 export const STEP_REPEATS: Record<Exclude<CalibrationStep, 'neutral'>, number> = {
   blink: 3,
@@ -255,6 +255,8 @@ export function fitProfile(
     learnt.push('shake');
   }
 
+  // His right hand (spec 023, R8): a quick turn of the head to his right, learnt like his left hand from the signed
+  // peak of the yaw.
   const right = withFace(recordings.right).map((f) => (f.head?.yaw ?? 0) - p.neutral.yaw);
   const rightPeak = peak(right);
   if (Math.abs(rightPeak) >= MIN_CONTRAST.angle) {
@@ -262,16 +264,16 @@ export function fitProfile(
       ...p,
       right: {
         ...p.right,
-        amplitude: round(clamp(Math.abs(rightPeak) * 0.6, L.amplitude), 1),
+        amplitude: round(clamp(Math.abs(rightPeak) / 2, L.amplitude), 1),
         direction: Math.sign(rightPeak) as -1 | 1,
       },
     };
     learnt.push('right');
   }
 
-  // His glance at his hand (spec 015, R8): a quick turn of the head, learnt like head right from the signed peak of the
-  // yaw. After head right, because a side that a known head right uses is refused: the same turn cannot mean both.
-  // A head right that is only the guess of the defaults never refuses a real glance; it moves to the other side.
+  // His glance at his left hand (spec 015, R8): learnt like the right hand from the signed peak of the yaw. After the
+  // right hand, because the side of a known right hand is refused (spec 023, R8): his two hands are on opposite sides.
+  // A right hand that is only the guess of the defaults never refuses a real glance; it moves to the other side.
   const rightKnown = learnt.includes('right') || previousCalibrated;
   const hand = withFace(recordings.hand).map((f) => ({
     yaw: (f.head?.yaw ?? 0) - p.neutral.yaw,
@@ -300,7 +302,7 @@ export function fitProfile(
     };
     learnt.push('hand');
   } else if (p.hand.direction === p.right.direction) {
-    // Head right was learnt on the side his hand had: his left is the other way from his right (R7).
+    // His right hand was learnt on the side his left hand had: his left is the other way from his right (R7).
     p = { ...p, hand: { ...p.hand, direction: -p.right.direction as -1 | 1 } };
   }
   learnt.sort((a, b) => CALIBRATION_STEPS.indexOf(a) - CALIBRATION_STEPS.indexOf(b));

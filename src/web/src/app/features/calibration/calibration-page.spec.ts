@@ -151,6 +151,26 @@ describe('CalibrationPage (spec 011, R4)', () => {
     expect(TestBed.inject(ProfileService).calibrated()).toBe(true);
   });
 
+  it('"Prawa ręka" (Right hand) replaces head right: two quick glances to his right are counted (spec 023, R8)', async () => {
+    const { click, tracker, text, feed, listen, heading } = await render();
+    await click('Next');
+    await click('Next');
+    tracker.status.set('running');
+    for (let i = 0; i < 5; i++) await click('Next');
+    expect(heading()).toBe('Right hand (+5)');
+    expect(listen).toHaveBeenLastCalledWith(
+      'Look quickly at your right hand and turn your head back to the screen. Twice.',
+      'en',
+    );
+    // Two glances of 40° to his right (positive yaw by the default sign), 400 ms each.
+    await feed(
+      record(3000, { yaw: (t) => (t >= 300 && t < 700 ? 40 : t >= 1800 && t < 2200 ? 40 : 0) }),
+      0,
+    );
+    expect(text('detected')).toBe('Detected 2 of 2');
+    expect(text('hand-moves')?.match(/counted as a look at the hand/g)).toHaveLength(2);
+  });
+
   it('learns his hand from two quick glances to his left: the step, the count and the profile in the result', async () => {
     const { click, tracker, text, feed, listen, heading } = await render();
     await click('Next');
@@ -158,7 +178,7 @@ describe('CalibrationPage (spec 011, R4)', () => {
     tracker.status.set('running');
     await click('Next');
     await click('Next');
-    expect(heading()).toBe('Hand (+5)');
+    expect(heading()).toBe('Left hand (+5)');
     expect(text('instruction')).toContain('a quick turn of the head to the left hand');
     expect(listen).toHaveBeenLastCalledWith(
       'Look quickly at your left hand and turn your head back to the screen. Twice.',

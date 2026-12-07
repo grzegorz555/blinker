@@ -2,16 +2,16 @@
 // always give the same signals, time comes only from the frame timestamps, and nothing is kept but numbers.
 //
 // Each signal is a small state machine with hysteresis (it starts at the threshold and ends a little below it, so noise
-// around the threshold can't make it flicker) and fires once, mostly on release (a long blink when the eyes open, a head
-// right when the head comes back), so holding a position never repeats a signal. His blink is strong rather than long:
-// a closure counts if it is long enough or if the lids squeeze hard enough while it lasts. His look at his hand is a
-// quick turn of the head to his left and back (spec 015).
+// around the threshold can't make it flicker) and fires once, mostly on release (a blink when the eyes open, a hand
+// when the head comes back), so holding a position never repeats a signal. His blink is strong rather than long: a
+// closure counts if it is long enough or if the lids squeeze hard enough while it lasts. His look at a hand is a quick
+// turn of the head to that side and back (spec 015; both hands since spec 023).
 import type { FaceFrame } from '../vision/face-frame';
 import { closureOf, cuesOf, downOf, maxCues, NO_CUES, type CueValues } from './cues';
 import type { SignalProfile } from './profile';
 
 /** The signals his face can give (the same types as the buttons and keys). */
-export type FaceSignal = 'BLINK' | 'HAND' | 'NOD' | 'SHAKE' | 'RIGHT';
+export type FaceSignal = 'BLINK' | 'HAND' | 'NOD' | 'SHAKE';
 
 /** Hysteresis: a state that started at a threshold ends below this share of it. */
 export const RELEASE = 0.8;
@@ -26,25 +26,25 @@ export const HAND_SETTLE_MS = 300;
 export const MOVE_START = 6;
 
 /**
- * The hand as a small state machine (spec 015, R1–R2): `out` once the yaw passed the amplitude towards his hand,
- * `settle` once it came back in time, then HAND. `wait` after a lost face: a turn already under way when the face comes
+ * The hand as a small state machine (spec 015, R1–R2): `out` once the yaw passed the amplitude towards one of his
+ * hands (`side`: the sign of the yaw that way, spec 023 R6), `settle` once it came back in time, then HAND. `wait` after a lost face: a turn already under way when the face comes
  * back is not a hand, so the head must come back first.
  */
 export type HandPhase =
   | { readonly kind: 'idle' }
   | { readonly kind: 'wait' }
-  | { readonly kind: 'out'; readonly since: number; readonly shook: boolean }
-  | { readonly kind: 'settle'; readonly at: number };
+  | { readonly kind: 'out'; readonly side: -1 | 1; readonly since: number; readonly shook: boolean }
+  | { readonly kind: 'settle'; readonly side: -1 | 1; readonly at: number };
 
 const IDLE: HandPhase = { kind: 'idle' };
 const WAIT: HandPhase = { kind: 'wait' };
 
 /**
- * Why a movement of the head was or was not his look at his hand (spec 015, R9): `hand`; `small` (towards his hand,
- * under the amplitude); `slow` (back after the window); `shake` (the other side followed, R2); `otherSide`; `tooSoon`
- * (a hand, but inside the refractory time of another signal, so not sent).
+ * Why a movement of the head was or was not his look at a hand (spec 015, R9): `hand`; `small` (under the amplitude);
+ * `slow` (back after the window); `shake` (the other side followed, R2); `tooSoon` (a hand, but inside the refractory
+ * time of another signal, so not sent). Both sides are hands since spec 023, so no side is "other".
  */
-export type HandVerdict = 'hand' | 'small' | 'slow' | 'shake' | 'otherSide' | 'tooSoon';
+export type HandVerdict = 'hand' | 'small' | 'slow' | 'shake' | 'tooSoon';
 
 /** One movement of the head, reported when it comes back (Kalibracja (Calibration), Diagnostyka (Diagnostics)). */
 export interface HeadReport {
@@ -84,8 +84,6 @@ export interface DetectorState {
   readonly nodTurned: boolean;
   /** The sides the head passed in the shake window, newest last: -1 or 1 with their time. */
   readonly shakeSides: readonly { readonly side: -1 | 1; readonly at: number }[];
-  /** When the head went right past the amplitude, or null. */
-  readonly rightSince: number | null;
   /** The movement of the head under way, for the report (R9). */
   readonly move: Movement | null;
   /** The last signal's time, for the refractory time. */
@@ -103,7 +101,6 @@ export const INITIAL_DETECTOR: DetectorState = {
   nodPeak: 0,
   nodTurned: false,
   shakeSides: [],
-  rightSince: null,
   move: null,
   lastSignalAt: Number.NEGATIVE_INFINITY,
 };
@@ -150,8 +147,13 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
   const head = frame.head;
   const pitch = head ? head.pitch - profile.neutral.pitch : 0;
   const yaw = head ? head.yaw - profile.neutral.yaw : 0;
-  // Towards his hand: positive when the head turns to his left.
-  const towards = yaw * profile.hand.direction;
+  // His two hands (spec 023, R6): the left one, and the right one where head right used to be.
+  const handOn = (side: -1 | 1) => (side === profile.hand.direction ? profile.hand : profile.right);
+  const turnedTo = (side: -1 | 1) => yaw * side;
+  const pastHand = (share: number): -1 | 1 | null => {
+    const side = yaw < 0 ? -1 : 1;
+    return turnedTo(side) >= handOn(side).amplitude * share ? side : null;
+  };
   const fired: FaceSignal[] = [];
   let report: ClosureReport | undefined;
   let handVerdict: HandVerdict | null = null;
@@ -164,7 +166,7 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
       s = {
         ...s,
         closedSince: t,
-        closedAtHand: s.hand.kind === 'out' || (head !== null && towards >= profile.hand.amplitude),
+        closedAtHand: s.hand.kind === 'out' || (head !== null && pastHand(1) !== null),
         closedCues: cues,
         closedPeak: closure,
         closedDown: down,
@@ -212,7 +214,7 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
     // Nod: away (in his direction, if known) and back within the window. Back means half the way from his neutral to the
     // nod's peak (spec 023, R1), so a head that settles a little lower after his nod still ends it. A nod with the head
     // turned past half the hand is his glance at his hand tilting the head down, not "yes" (spec 015, R3).
-    const turned = Math.abs(yaw) >= profile.hand.amplitude / 2;
+    const turned = pastHand(0.5) !== null;
     const nodAway =
       profile.nod.direction === 0 ? Math.abs(pitch) : Math.max(0, pitch * profile.nod.direction);
     if (s.nodSince === null) {
@@ -234,43 +236,32 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
     if (shook) {
       fired.push('SHAKE');
       sides = [];
-      s = { ...s, rightSince: null }; // a shake is not a head right
     }
     s = { ...s, shakeSides: sides };
 
-    // Head right: held past the amplitude, sent when the head comes back.
-    const right = yaw * profile.right.direction;
-    if (s.rightSince === null) {
-      if (right >= profile.right.amplitude && !shook) s = { ...s, rightSince: t };
-    } else if (right < profile.right.amplitude / 2) {
-      if (t - s.rightSince >= profile.right.holdMs) {
-        fired.push('RIGHT');
-        s = { ...s, shakeSides: [] }; // the way back is not half a shake
-      }
-      s = { ...s, rightSince: null };
-    }
-
-    // The look at his hand (spec 015, R1–R2): out past the amplitude, back within half of it inside the window, then
-    // the settle; the other side past the shake amplitude during the settle (or a shake while out) makes it a shake.
-    const back = towards < profile.hand.amplitude / 2;
+    // The look at a hand (spec 015, R1–R2, both sides since spec 023, R6): out past that side's amplitude, back within
+    // half of it inside its window, then the settle; the other side past the shake amplitude during the settle (or a
+    // shake while out) makes it a shake. A turn held past the window is a look at something or someone (R6).
     const h = s.hand;
     if (h.kind === 'idle') {
-      if (towards >= profile.hand.amplitude) s = { ...s, hand: { kind: 'out', since: t, shook } };
+      const side = pastHand(1);
+      if (side !== null) s = { ...s, hand: { kind: 'out', side, since: t, shook } };
     } else if (h.kind === 'wait') {
-      if (back) s = { ...s, hand: IDLE };
+      if (pastHand(0.5) === null) s = { ...s, hand: IDLE };
     } else if (h.kind === 'out') {
-      if (!back) {
+      const hand = handOn(h.side);
+      if (turnedTo(h.side) >= hand.amplitude / 2) {
         if (shook && !h.shook) s = { ...s, hand: { ...h, shook: true } };
       } else if (h.shook || shook) {
         handVerdict = 'shake';
         s = { ...s, hand: IDLE };
-      } else if (t - h.since <= profile.hand.windowMs) {
-        s = { ...s, hand: { kind: 'settle', at: t } };
+      } else if (t - h.since <= hand.windowMs) {
+        s = { ...s, hand: { kind: 'settle', side: h.side, at: t } };
       } else {
         handVerdict = 'slow'; // he is looking at something or someone
         s = { ...s, hand: IDLE };
       }
-    } else if (shook || -towards >= profile.shake.amplitude) {
+    } else if (shook || -turnedTo(h.side) >= profile.shake.amplitude) {
       handVerdict = 'shake';
       s = { ...s, hand: IDLE };
     } else if (t - h.at >= HAND_SETTLE_MS) {
@@ -290,7 +281,6 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
       nodPeak: 0,
       nodTurned: false,
       shakeSides: [],
-      rightSince: null,
       hand: WAIT,
       move: null,
     };
@@ -331,7 +321,7 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
           yaw: next.yaw,
           pitch: next.pitch,
           signal: next.signal,
-          verdict: next.verdict ?? (next.yaw * profile.hand.direction > 0 ? 'small' : 'otherSide'),
+          verdict: next.verdict ?? 'small',
         };
         s = { ...s, move: null };
       } else {
@@ -378,7 +368,7 @@ export function closureReports(
   return out;
 }
 
-/** Every movement of the head in a recording, oldest first, with why it was or was not his look at his hand. */
+/** Every movement of the head in a recording, oldest first, with why it was or was not his look at a hand. */
 export function headReports(frames: readonly FaceFrame[], profile: SignalProfile): HeadReport[] {
   let state = INITIAL_DETECTOR;
   const out: HeadReport[] = [];
