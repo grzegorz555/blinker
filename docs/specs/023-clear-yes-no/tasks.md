@@ -3,7 +3,7 @@ type: Task List
 title: "023: Yes and no that he can give, and a hand on both sides - tasks"
 description: Four tasks - the nod and shake in the detector and the calibration, the right hand instead of head right, the second nod that asks to read, and the diagnostics verdicts with the docs.
 tags: [signals, calibration, counting, diagnostics]
-status: approved
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-12-07
@@ -29,7 +29,7 @@ Branch: `feat/023-clear-yes-no`, after the author approves the spec. Gates: `npm
       The `r` key and the signal panel button stay (R12). Tests: the table rows for both states; three nods after a
       letter read the sentence.
       _To understand:_ why the transition table makes this a two-line change.
-- [ ] **T4 [sonnet]: Diagnostyka (Diagnostics) and the docs.** `detector.ts`: the nod and shake verdicts in the head
+- [x] **T4 [sonnet]: Diagnostyka (Diagnostics) and the docs.** `detector.ts`: the nod and shake verdicts in the head
       report (R13); `diagnostics-page` and the copied text show them; strings in en and pl. `docs/interaction-model.md`
       (the signal table, the shortcuts, the default actions), `docs/user-guide.md`, their `.local.md` copies, README.
       Tests: each new verdict from a recording.

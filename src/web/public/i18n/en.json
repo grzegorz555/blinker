@@ -489,8 +489,12 @@
         "hand": "counted as a look at the hand",
         "small": "too small",
         "slow": "too slow (held past the window)",
-        "shake": "a shake (the other side followed)",
-        "tooSoon": "a look at the hand, too soon after the last signal (not counted)"
+        "shake": "counted as a head shake",
+        "tooSoon": "a signal too soon after the last one (not counted)",
+        "nod": "counted as a nod",
+        "nodSlow": "a nod, too slow (past the window)",
+        "nodTurned": "a nod with the head turned to a hand (not a “yes”)",
+        "shakeOneSide": "one side only: too small for a hand, no other side for a shake"
       },
       "profile": "A look at the hand counts when the head turns {{amplitude}}° to the person's left (turn sign {{direction}}, tilt {{pitch}}°) and back within {{windowMs}} ms."
     }

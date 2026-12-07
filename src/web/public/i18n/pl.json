@@ -489,8 +489,12 @@
         "hand": "spojrzenie na rękę zaliczone",
         "small": "za mały",
         "slow": "za wolny (trzymany dłużej niż okno)",
-        "shake": "kręcenie głową (druga strona zaraz potem)",
-        "tooSoon": "spojrzenie na rękę, za szybko po poprzednim sygnale (niezaliczone)"
+        "shake": "kręcenie głową zaliczone",
+        "tooSoon": "sygnał za szybko po poprzednim (niezaliczony)",
+        "nod": "skinienie zaliczone",
+        "nodSlow": "skinienie, za wolne (dłużej niż okno)",
+        "nodTurned": "skinienie z głową obróconą do ręki (to nie „tak”)",
+        "shakeOneSide": "tylko w jedną stronę: za mało na rękę, brak drugiej strony do kręcenia"
       },
       "profile": "Spojrzenie na rękę się liczy, gdy głowa obróci się o {{amplitude}}° w lewo osoby (znak obrotu {{direction}}, skłon {{pitch}}°) i wróci w ciągu {{windowMs}} ms."
     }

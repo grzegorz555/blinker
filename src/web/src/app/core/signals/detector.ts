@@ -22,7 +22,10 @@ export const RELEASE = 0.8;
  */
 export const HAND_SETTLE_MS = 300;
 
-/** Spec 015, R9: a movement of the head starts this far from neutral (degrees), and ends under RELEASE of it. */
+/**
+ * Spec 015, R9: a movement of the head starts this far from neutral (degrees), and ends under RELEASE of it; lower when
+ * his nod or shake is smaller, so a small "yes" or "no" is still reported (spec 023, R13).
+ */
 export const MOVE_START = 6;
 
 /**
@@ -40,11 +43,36 @@ const IDLE: HandPhase = { kind: 'idle' };
 const WAIT: HandPhase = { kind: 'wait' };
 
 /**
- * Why a movement of the head was or was not his look at a hand (spec 015, R9): `hand`; `small` (under the amplitude);
- * `slow` (back after the window); `shake` (the other side followed, R2); `tooSoon` (a hand, but inside the refractory
- * time of another signal, so not sent). Both sides are hands since spec 023, so no side is "other".
+ * What a movement of the head was, or why it was nothing (spec 015, R9; spec 023, R13): `hand`, `nod`, `shake` (sent);
+ * `tooSoon` (one of them, but inside the refractory time of another signal, so not sent); `slow` (a hand turn back
+ * after the window); `nodSlow` (a nod back after the window); `nodTurned` (a nod with the head turned past half a
+ * hand); `shakeOneSide` (past the shake amplitude on one side only, and under the hand); `small` (none of these).
  */
-export type HandVerdict = 'hand' | 'small' | 'slow' | 'shake' | 'tooSoon';
+export type HeadVerdict =
+  | 'hand'
+  | 'nod'
+  | 'shake'
+  | 'tooSoon'
+  | 'slow'
+  | 'nodSlow'
+  | 'nodTurned'
+  | 'shakeOneSide'
+  | 'small';
+
+/** When a movement gets two verdicts, a sent signal wins over a near miss, and a near miss over nothing. */
+const RANK: Readonly<Record<HeadVerdict, number>> = {
+  hand: 3,
+  nod: 3,
+  shake: 3,
+  tooSoon: 2,
+  slow: 1,
+  nodSlow: 1,
+  nodTurned: 1,
+  shakeOneSide: 0,
+  small: 0,
+};
+const stronger = (a: HeadVerdict | null, b: HeadVerdict | null) =>
+  a === null ? b : b === null || RANK[a] >= RANK[b] ? a : b;
 
 /** One movement of the head, reported when it comes back (Kalibracja (Calibration), Diagnostyka (Diagnostics)). */
 export interface HeadReport {
@@ -54,7 +82,7 @@ export interface HeadReport {
   readonly pitch: number;
   /** The signal sent during the movement, or null. */
   readonly signal: FaceSignal | null;
-  readonly verdict: HandVerdict;
+  readonly verdict: HeadVerdict;
 }
 
 /** A movement of the head under way: its start, signed peaks, when it came back, and what happened. */
@@ -64,7 +92,7 @@ interface Movement {
   readonly pitch: number;
   readonly backAt: number | null;
   readonly signal: FaceSignal | null;
-  readonly verdict: HandVerdict | null;
+  readonly verdict: HeadVerdict | null;
 }
 
 export interface DetectorState {
@@ -155,8 +183,17 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
     return turnedTo(side) >= handOn(side).amplitude * share ? side : null;
   };
   const fired: FaceSignal[] = [];
+  // A turn past the shake amplitude on one side only, under that side's hand: half a shake (R13).
+  const nearMiss = (peak: number): HeadVerdict => {
+    const side = peak < 0 ? -1 : 1;
+    return Math.abs(peak) >= profile.shake.amplitude && peak * side < handOn(side).amplitude
+      ? 'shakeOneSide'
+      : 'small';
+  };
   let report: ClosureReport | undefined;
-  let handVerdict: HandVerdict | null = null;
+  let handVerdict: HeadVerdict | null = null;
+  let nodVerdict: HeadVerdict | null = null;
+  let shakeVerdict: HeadVerdict | null = null;
   let s: DetectorState = state;
 
   // His blink: fires when the eyes open again, if the closure was long enough or strong enough, and not too long.
@@ -221,7 +258,13 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
       if (nodAway >= profile.nod.amplitude)
         s = { ...s, nodSince: t, nodPeak: nodAway, nodTurned: turned };
     } else if (nodAway <= s.nodPeak / 2) {
-      if (t - s.nodSince <= profile.nod.windowMs && !(s.nodTurned || turned)) fired.push('NOD');
+      const nodTurned = s.nodTurned || turned;
+      if (nodTurned) nodVerdict = 'nodTurned';
+      else if (t - s.nodSince > profile.nod.windowMs) nodVerdict = 'nodSlow';
+      else {
+        fired.push('NOD');
+        nodVerdict = 'nod';
+      }
       s = { ...s, nodSince: null, nodPeak: 0, nodTurned: false };
     } else {
       s = { ...s, nodPeak: Math.max(s.nodPeak, nodAway), nodTurned: s.nodTurned || turned };
@@ -235,6 +278,7 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
     const shook = sides.length >= 2;
     if (shook) {
       fired.push('SHAKE');
+      shakeVerdict = 'shake';
       sides = [];
     }
     s = { ...s, shakeSides: sides };
@@ -289,39 +333,41 @@ export function detect(state: DetectorState, frame: FaceFrame, profile: SignalPr
   // One signal at a time, and a quiet time after it.
   const sent = fired.length && t - s.lastSignalAt >= profile.refractoryMs ? fired[0] : null;
   if (sent) s = { ...s, lastSignalAt: t };
-  // A hand that was not sent says why, so tuning him never reads a hand that did nothing.
+  // A signal that was not sent says why, so tuning him never reads a signal that did nothing.
   if (handVerdict === 'hand' && sent !== 'HAND') handVerdict = 'tooSoon';
+  if (nodVerdict === 'nod' && sent !== 'NOD') nodVerdict = 'tooSoon';
+  if (shakeVerdict === 'shake' && sent !== 'SHAKE') shakeVerdict = 'tooSoon';
+  const verdict = stronger(stronger(handVerdict, shakeVerdict), nodVerdict);
 
   // The report of the movement of the head (R9), once it is back and no hand is pending.
   let headReport: HeadReport | undefined;
   if (head) {
     const size = Math.max(Math.abs(yaw), Math.abs(pitch));
+    const start = Math.min(MOVE_START, profile.nod.amplitude, profile.shake.amplitude);
     const m = s.move;
     if (m === null) {
-      if (size >= MOVE_START) {
-        s = {
-          ...s,
-          move: { since: t, yaw, pitch, backAt: null, signal: sent, verdict: handVerdict },
-        };
+      if (size >= start) {
+        s = { ...s, move: { since: t, yaw, pitch, backAt: null, signal: sent, verdict } };
       }
     } else {
-      const quiet = size < MOVE_START * RELEASE;
+      const quiet = size < start * RELEASE;
       const next: Movement = {
         since: m.since,
         yaw: signedPeak(m.yaw, yaw),
         pitch: signedPeak(m.pitch, pitch),
         backAt: quiet ? (m.backAt ?? t) : null,
         signal: m.signal ?? sent,
-        verdict: m.verdict === 'hand' ? 'hand' : (handVerdict ?? m.verdict),
+        verdict: stronger(m.verdict, verdict),
       };
       const pending = s.hand.kind === 'out' || s.hand.kind === 'settle';
-      if (next.backAt !== null && !pending) {
+      // Quiet for the settle before it is over: a shake that crosses neutral in one frame is one movement (R13).
+      if (next.backAt !== null && t - next.backAt >= HAND_SETTLE_MS && !pending) {
         headReport = {
           ms: next.backAt - next.since,
           yaw: next.yaw,
           pitch: next.pitch,
           signal: next.signal,
-          verdict: next.verdict ?? 'small',
+          verdict: next.verdict ?? nearMiss(next.yaw),
         };
         s = { ...s, move: null };
       } else {

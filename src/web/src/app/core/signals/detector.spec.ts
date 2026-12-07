@@ -433,8 +433,13 @@ describe('detector: the report of each movement of the head (spec 015, R9)', () 
   });
 
   it('too small, too slow and a shake each say why', () => {
-    expect(reports(hisRecord(2500, { yaw: turn(300, 900, 20) }))[0]).toMatchObject({
+    expect(reports(hisRecord(2500, { yaw: turn(300, 900, 10) }))[0]).toMatchObject({
       verdict: 'small',
+      signal: null,
+    });
+    // Past his shake (16°) on one side only, under his hand (25°): half a shake (spec 023, R13).
+    expect(reports(hisRecord(2500, { yaw: turn(300, 900, 20) }))[0]).toMatchObject({
+      verdict: 'shakeOneSide',
       signal: null,
     });
     expect(reports(hisRecord(3500, { yaw: turn(300, 2300, 50) }))[0].verdict).toBe('slow');
@@ -456,6 +461,38 @@ describe('detector: the report of each movement of the head (spec 015, R9)', () 
     expect(n).toMatchObject({ signal: 'NOD' });
     expect(n.pitch).toBeCloseTo(12);
     expect(reports(hisRecord(2000, { yaw: turn(300, 900, 5) }))).toEqual([]);
+  });
+
+  it('a nod says what it was: nod, too slow, or with the head turned (spec 023, R13)', () => {
+    expect(reports(hisRecord(2000, { pitch: tilt(300, 700, 12) }))[0].verdict).toBe('nod');
+    expect(reports(hisRecord(3000, { pitch: tilt(300, 2000, 12) }))[0]).toMatchObject({
+      verdict: 'nodSlow',
+      signal: null,
+    });
+    // His head turned 15° (past half his hand, 12.5°) while it nods.
+    const turned = hisRecord(2000, { pitch: tilt(300, 700, 12), yaw: turn(300, 700, 15) });
+    expect(reports(turned)[0]).toMatchObject({ verdict: 'nodTurned', signal: null });
+  });
+
+  it('a small nod under 6° is still reported when his nod is smaller (2026-12-07: 4.2°)', () => {
+    const small = { ...HIM, nod: { amplitude: 4.2, direction: 1 as const, windowMs: 1200 } };
+    const [n] = headReports(hisRecord(2000, { pitch: tilt(300, 700, 5) }), small);
+    expect(n).toMatchObject({ verdict: 'nod', signal: 'NOD' });
+  });
+
+  it('a nod and a shake refused by the refractory time are judged too soon', () => {
+    const slowDown = { ...HIM, refractoryMs: 1000 };
+    const nod = hisRecord(2000, { pitch: tilt(800, 1000, 12), eyes: closed(0, 700) });
+    expect(headReports(nod, slowDown)[0]).toMatchObject({ verdict: 'tooSoon', signal: null });
+    const shakeYaw = pulses(
+      [
+        [750, 900, HIS.yaw + 20],
+        [950, 1100, HIS.yaw - 20],
+      ],
+      HIS.yaw,
+    );
+    const shake = hisRecord(2500, { yaw: shakeYaw, eyes: closed(0, 700) });
+    expect(headReports(shake, slowDown)[0]).toMatchObject({ verdict: 'tooSoon', signal: null });
   });
 
   it('a hand refused by the refractory time is judged too soon, without a signal', () => {

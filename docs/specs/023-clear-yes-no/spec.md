@@ -3,7 +3,7 @@ type: Spec
 title: "023: Yes and no that he can give, and a hand on both sides"
 description: His nod and shake were never detected (diagnostics, 2026-12-07) - the nod ends relative to its own peak and has a learnt window, the shake is learnt from its swings, not one big turn; Diagnostyka (Diagnostics) says why a nod or a shake did not count. A turn to his right is his right hand (+5), like the left; reading aloud is a second nod after a space, then a nod on "Przeczytać na głos?" (Read it aloud?).
 tags: [signals, calibration, counting, diagnostics]
-status: approved
+status: stable
 generated:
   by: agent:claude-opus-5-5
   at: 2026-12-07
@@ -95,8 +95,10 @@ the next blink is 1 again. That only needs the shake to be detected. It does not
 - **R13. A head movement says what it was.** The head-movement report (spec 015, R9) also says why a nod or a shake
   did or did not count, with new verdicts: `nod`, `nodSlow` (back after the window), `nodTurned` (the yaw passed half
   the hand), `shake`, `shakeOneSide` (only one side passed the amplitude), and `tooSoon` for any signal inside the
-  quiet time. A movement that was neither is still `small` or `slow`. The copied text keeps its column layout, with
-  these verdicts.
+  quiet time. A movement that was neither is still `small` or `slow`; `otherSide` is gone, since both sides are hands.
+  A movement is over once the head has been back for 300 ms, so a shake that crosses neutral in one frame is one
+  movement. It starts at 6°, or at his nod or shake amplitude if that is smaller, so his small nod is reported. The
+  copied text keeps its column layout, with these verdicts.
 
 # UI and accessibility notes
 

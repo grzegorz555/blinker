@@ -18,14 +18,14 @@ tablet and add it to the home screen. How to use it: the [user guide](docs/user-
 ## Status
 
 **Works today:** spelling with his board by buttons, taps or the camera (on by default: the first visit to Liczenie (Counting) asks for it); the letter and the sentence said aloud; a chime when the column is taken, so he knows to give the row; his
-calibration; the sentence history; imported boards; a backup of his data in a file (Ustawienia (Settings), "Kopia w pliku" (Backup file)); a short confirmation after each operation, with "Cofnij" (Undo) after deleting a sentence or a board; favorite phrases recognized from the first letters and asked aloud (off by default); English and Polish; offline after the first visit; on a desktop display (from 1600 px) the pages use the width: cards in columns, the camera preview beside the step in Kalibracja (Calibration) (spec 020); a calm background, a soft glow and on a large screen the outline of an eye, everywhere except Liczenie (Counting) (spec 021).
+calibration; the sentence history; imported boards; a backup of his data in a file (Ustawienia (Settings), "Kopia w pliku" (Backup file)); a short confirmation after each operation, with "Cofnij" (Undo) after deleting a sentence or a board; favorite phrases recognized from the first letters and asked aloud (off by default); English and Polish; offline after the first visit; on a desktop display (from 1600 px) the pages use the width: cards in columns, the camera preview beside the step in Kalibracja (Calibration) (spec 020); a calm background, a soft glow and on a large screen the outline of an eye, everywhere except Liczenie (Counting) (spec 021); a nod and a shake that fit his small, slow "yes" and "no", a glance at either hand for +5, a second nod after a space to read aloud, and Diagnostyka (Diagnostics) saying why a nod or a shake did not count (spec 023).
 **Next:** the first session with him ([checklist](docs/trial/first-session.md)) to measure the camera on his device
 and tune his thresholds (ADR-[0006](docs/adr/0006-face-tracking-mediapipe-worker.md) waits for these numbers); then a decision on
 word prediction (spec [016](docs/specs/016-word-prediction/spec.md), paused after its first two tasks).
 
 | Tab | What it is for |
 | --- | --- |
-| Liczenie (Counting) | The main screen: his board, the sentence above it, the camera status and "Pauza" (Pause). His signals: a strong blink = +1, a glance at his hand = +5, a nod = space, a shake = undo, head right = read aloud. |
+| Liczenie (Counting) | The main screen: his board, the sentence above it, the camera status and "Pauza" (Pause). His signals: a strong blink = +1, a glance at his hand = +5, a nod = space, a second nod = read aloud (asks first), a shake = undo. |
 | Zdania (Sentences) | Every sentence read aloud, by day; say again, delete; his favorite phrases (spec 019). |
 | Tablice (Boards) | His built-in board or an imported `.json` board, checked on the device. |
 | Kalibracja (Calibration) | A short wizard that learns his signals; only numbers are saved. |

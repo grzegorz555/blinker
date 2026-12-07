@@ -18,9 +18,9 @@ Blendshape names come from MediaPipe Face Landmarker (https://ai.google.dev/edge
 | `BLINK` (strong) | both `eyeBlinkLeft/Right` above the threshold, and either **strong** (his strong-blink cue past his calibrated level at some moment of the closure: the lids squeezed `eyeSquint*`, the cheeks raised `cheekSquint*` or the brows pulled down `browDown*`, whichever tells his strong blink from his ordinary one best) or long (at least ~0.6 s, calibrated). When the camera cannot tell them apart, the strong blink is off and only long blinks count. His deliberate blink is strong rather than long (the author, 2026-11-15); an ordinary blink (short, lids not squeezed) is **ignored as involuntary**. | confirmed; the squeeze level to measure with him |
 | `VERY_LONG_CLOSE` | eyes closed for at least ~3 s | to confirm with him |
 | `HEAD_NOD` | head pitch down and back up within a time window (facial transformation matrix) | **confirmed: he uses it today to confirm ("yes")** |
-| `HEAD_LEFT` / `HEAD_RIGHT` | head yaw past the threshold, then back to neutral; to his left it is the hand (`LOOK_AT_HAND`), so `HEAD_LEFT` is not a signal of its own (spec 015) | `HEAD_RIGHT`: possible; `HEAD_LEFT`: taken by the hand |
+| `HEAD_LEFT` / `HEAD_RIGHT` | head yaw past the threshold, then back to neutral; both sides are his hands (`LOOK_AT_HAND`), so neither is a signal of its own (spec 015; the right since spec 023) | taken by the hands |
 | `HEAD_SHAKE` | yaw left-right-left | **confirmed: he uses it today for "no"** |
-| `LOOK_AT_HAND` | a quick turn of the head to his left and straight back, a little down (his glance at his left hand; detected as `HAND`, spec 015); no hold, and the eyes are not used. Only his left hand for now; the right hand is later | **confirmed: he glances at his hand, it means "5" (counting only); the head turn to be checked with him** |
+| `LOOK_AT_HAND` | a quick turn of the head to his left and straight back, a little down (his glance at his left hand; detected as `HAND`, spec 015), or to his right (his right hand, spec 023); no hold, and the eyes are not used | **confirmed: he glances at either hand, it means "5" (counting only; the right hand: the author, 2026-12-07)** |
 | `GAZE_UP` | `eyeLookUp*` held | possible |
 
 **How Blinker detects them (spec 011, `core/signals/detector.ts`):** a pure function over the camera frames, with
@@ -29,22 +29,28 @@ without a face every half-done signal is dropped.
 - `BLINK`: both eyes closed, strong or for at least 600 ms, at most 2500 ms, sent when they open. A closure that starts
   while the head is turned past the hand amplitude to his left, or that is still going on when the hand is sent, is
   `atHand`, not a blink (spec 015, R5).
-- `LOOK_AT_HAND` → `HAND` (spec 015, R1–R3): the yaw goes past the learnt hand amplitude to his left and comes back to
-  within half of it, at most the window after passing it (default 1500 ms, learnt). There is no hold: a turn held longer
+- `LOOK_AT_HAND` → `HAND` (spec 015, R1–R3; spec 023, R6–R7): the yaw goes past the learnt amplitude of one of his
+  hands (left or right, each its own) and comes back to within half of it, at most the window after passing it (default
+  1500 ms). There is no hold: a turn held longer
   than the window is not a hand (he is looking at something or someone). The pitch does not decide. The hand is sent
-  after a 300 ms settle: a turn past the shake amplitude to his right within the settle makes it a shake, and a sent hand
+  after a 300 ms settle: a turn past the shake amplitude to the other side within the settle makes it a shake, and a sent hand
   clears the shake sides. A nod during which the yaw passed half the hand amplitude is not a nod (his glance tilts the
   head down). The eye rule (`eyeLookDown*`, the 400 ms hold) is gone.
-- `HEAD_NOD` → `NOD`: pitch away from his neutral by the amplitude (12°) and back within 1.2 s; the direction is
-  learnt in calibration.
-- `HEAD_SHAKE` → `SHAKE`: yaw past 10° to one side and then the other within 1.5 s.
-- `HEAD_RIGHT` → `RIGHT`: yaw past 20° to his right held for 300 ms, sent when the head comes back; the side is learnt.
-- Kalibracja (Calibration) learns the hand in one step (spec 015, R8): the signed yaw peak gives the amplitude (half of
-  it) and the side; the pitch past the amplitude gives the tilt. Nothing is learnt under 6°, or on the side of a learnt
-  head right, which is refused for the hand.
-- The head-movement report (spec 015, R9) lists each head movement when it comes back, with its length, the signed peak
-  yaw and pitch, the signal sent and a verdict: `hand`, `small` (under the amplitude), `slow` (past the window), `shake`,
-  `otherSide` or `tooSoon`. Diagnostyka (Diagnostics) and the calibration step show it.
+- `HEAD_NOD` → `NOD` (spec 023, R1–R2): pitch away from his neutral by the amplitude (12°), and back to half of the
+  nod's peak within the window (1.2 s), so a head that rests a little lower after the nod still nods. Calibration learns
+  the direction, the amplitude, and the window (1.5 × his longest nod, 1.2–3 s).
+- `HEAD_SHAKE` → `SHAKE` (spec 023, R3–R4): yaw past the amplitude (10°) to one side and then the other within 1.5 s.
+  Calibration learns the amplitude as half the median peak of his swings, so one wide turn does not set it.
+- `HEAD_RIGHT` is not a signal any more (spec 023, R7): a turn to his right is his right hand. A long look aside is
+  nothing (it is past the hand window).
+- Kalibracja (Calibration) learns each hand in its own step (spec 015, R8; spec 023, R8): the signed yaw peak gives the
+  amplitude (half of it) and the side; the pitch past the amplitude gives the tilt of the left one. Nothing is learnt
+  under 6°, and a left hand on the side of a known right hand is refused.
+- The head-movement report (spec 015, R9; spec 023, R13) lists each head movement once it has been back for 300 ms,
+  with its length, the signed peak yaw and pitch, the signal sent and a verdict: `hand`, `nod`, `shake`, `tooSoon` (one
+  of them inside the quiet time), `slow` (a hand turn past the window), `nodSlow`, `nodTurned` (a nod with the head
+  turned to a hand), `shakeOneSide` (past the shake amplitude on one side only) or `small`. A movement starts at 6°, or
+  at his nod or shake amplitude if smaller. Diagnostyka (Diagnostics) and the calibration steps show it.
 
 **From the camera to Liczenie (Counting) (spec 012):** with "Sterowanie kamerą w Liczeniu" (Camera control in
 Counting) on, each detected signal goes to the counting machine exactly like a button press, and a short tone confirms
@@ -76,7 +82,7 @@ confirms it with a nod or rejects it by shaking his head. Blinker takes the care
 1. **Column first, then row.** The column numbers (1–7) are printed above the paper board and the row numbers (1–5) on its left.
 2. While he gives a number:
    - each `LONG_BLINK` adds **1**;
-   - `LOOK_AT_HAND` adds **5**, so he doesn't have to blink five times (7 = hand + 2 blinks). He turns his **head to his left hand, a little down, and straight back** (author, 2026-11-17). Only his left hand for now (spec 015), so calibration learns the side of his left hand and refuses the side of head right.
+   - `LOOK_AT_HAND` adds **5**, so he doesn't have to blink five times (7 = hand + 2 blinks). He turns his **head to his left hand, a little down, and straight back** (author, 2026-11-17), or to his right hand (author, 2026-12-07, spec 023); calibration learns each side.
 3. When no signal comes for a short while (configurable), **the pause takes the number** (spec 009, the default): the
    column is fixed and he gives the row the same way; the pause after the row adds the letter, and Blinker **says only
    the letter** ("K"). Blinking again is the next letter; a shake right after it undoes it, so he gives it again.
@@ -103,7 +109,8 @@ readers, and said aloud only with "Mów pytania i komunikaty" (Say the questions
 - **space** = a nod without a number while Blinker waits for a column;
 - **undo** = a shake while Blinker waits for a column (right after a letter: the letter starts over; it also brings
   back a cleared sentence);
-- **read aloud** = head right, then a nod on "Przeczytać na głos?" (Read it aloud?);
+- **read aloud** = a second nod after a space (the sentence is done), then a nod on "Przeczytać na głos?" (Read it
+  aloud?) (spec 023, R10; head right is his right hand now);
 - **new sentence** = a nod on "Nowe zdanie?" (New sentence?), which Blinker asks when a reading ends; a shake keeps
   the sentence, a blink or a hand goes on with it.
 
@@ -119,9 +126,8 @@ readers, and said aloud only with "Mów pytania i komunikaty" (Say the questions
 |---|---|---|
 | `LONG_BLINK` | select (scanning) / +1 (counting) | — |
 | `LOOK_AT_HAND` | +5 (counting only; ignored in scanning) | — |
-| `HEAD_NOD` | confirm the number Blinker asked about (with the nod confirmation on); **without a number, while Blinker waits for a column: a space** (the end of a word; author, 2026-11-13) | **yes** |
-| `HEAD_SHAKE` | **no / back one step (−1)**: in counting, discard the number Blinker asked about; otherwise from rows back to columns, and at columns delete the last character (`HEAD_LEFT` is the hand, not a "no") | **no** |
-| `HEAD_RIGHT` | finish the sentence and ask "Read it aloud?"; after reading, Blinker asks "New sentence?" | — |
+| `HEAD_NOD` | confirm the number Blinker asked about (with the nod confirmation on); **without a number, while Blinker waits for a column: a space** (the end of a word; author, 2026-11-13); **after a space: ask "Read it aloud?"** (spec 023) | **yes** |
+| `HEAD_SHAKE` | **no / back one step (−1)**: in counting, discard the number (being given or asked about), so he counts it again from 1; otherwise from rows back to columns, and at columns delete the last character (a turn to either side alone is a hand, not a "no") | **no** |
 | `VERY_LONG_CLOSE` | pause or resume input (rest mode) | — |
 
 The board can also contain **action cells** (space, delete, read aloud, clear). That way he can do everything
