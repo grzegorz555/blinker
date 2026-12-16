@@ -306,6 +306,16 @@ const nodForSpace: Handler = (state, config) => {
   );
 };
 
+/**
+ * A nod without a number while waiting for a column (spec 023, R10–R11): a space after a word; on a sentence that
+ * already ends with a space, the sentence is done, so Blinker asks "Przeczytać na głos?" (Read it aloud?), and only a
+ * nod on it reads. An empty sentence says there is nothing to read. The "Spacja" (Space) button keeps the plain rule.
+ */
+const nodForSpaceOrRead: Handler = (state, config, signal) =>
+  state.sentence.text.trim() && !state.sentence.text.endsWith(' ')
+    ? nodForSpace(state, config, signal)
+    : finish(state, config, signal);
+
 /** A shake while waiting for a column: undo the last step this session made (a letter, a space, a deletion). */
 const shakeToUndo: Handler = (state, config) => {
   const last = state.sentence.history.at(-1);
@@ -323,11 +333,14 @@ const shakeToUndo: Handler = (state, config) => {
   );
 };
 
-/** Head right: finish the sentence and ask before reading it aloud; nothing is read without a nod. */
+/**
+ * The sentence is done (a second nod after a space, spec 023 R10; the read key or button): ask before reading it
+ * aloud; nothing is read without a nod.
+ */
 const finish: Handler = (state, config) => {
   if (!state.sentence.text.trim()) {
     const notice = msg('counting.nothingToSpeak');
-    return go(state, { notice }, [{ type: 'announce', message: notice }]);
+    return go(state, { notice }, notify(config, notice)); // said only with speakPrompts on (spec 009, R3)
   }
   return go(
     state,
@@ -598,7 +611,7 @@ export const TRANSITIONS: Readonly<Record<StateName, Readonly<Record<SignalType,
   'column.waiting': {
     BLINK: count(1, 'column', false),
     HAND: count(5, 'column', false),
-    NOD: nodForSpace,
+    NOD: nodForSpaceOrRead, // a space; a second nod asks to read (spec 023, R10)
     SHAKE: shakeToUndo,
     RIGHT: finish,
     PAUSE: pause('column.waiting'),
@@ -631,7 +644,7 @@ export const TRANSITIONS: Readonly<Record<StateName, Readonly<Record<SignalType,
   'column.rejected': {
     BLINK: count(1, 'column', false),
     HAND: count(5, 'column', false),
-    NOD: nodForSpace, // like waiting: the rejection was only a notice
+    NOD: nodForSpaceOrRead, // like waiting: the rejection was only a notice
     SHAKE: stay, // a second no right after a rejection changes nothing
     RIGHT: finish,
     PAUSE: pause('column.waiting'),

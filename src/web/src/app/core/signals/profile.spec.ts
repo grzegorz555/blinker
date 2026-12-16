@@ -45,7 +45,8 @@ describe('validateProfile (spec 011, R2)', () => {
     it('reads his old stored profile: the eye fields go, the hand takes its defaults and his left', () => {
       const p = validateProfile(his);
       expect(p?.hand).toEqual({ amplitude: 25, direction: 1, pitch: 0, windowMs: 1500 });
-      expect(p?.right).toEqual(his.right);
+      // Spec 023, R9: his head right is his right hand now; the hold is ignored, the window is the default.
+      expect(p?.right).toEqual({ amplitude: 34, direction: -1, windowMs: 1500 });
       expect(p?.nod).toEqual(his.nod);
       expect(p?.neutral).toEqual(his.neutral);
     });

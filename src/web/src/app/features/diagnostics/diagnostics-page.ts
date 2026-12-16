@@ -181,7 +181,7 @@ export class DiagnosticsPage {
       `Battery: ${b ? `${Math.round(b.start * 100)}% -> ${Math.round(b.now * 100)}%` : 'not reported'}`,
       `Profile: ${this.calibrated() ? 'calibrated' : 'defaults (not calibrated)'}`,
       `Profile JSON: ${JSON.stringify(profile)}`,
-      `Sides: his left = yaw ${signWord(profile.hand.direction)}, his right = yaw ${signWord(profile.right.direction)}`,
+      `Sides: his left hand = yaw ${signWord(profile.hand.direction)}, his right hand = yaw ${signWord(profile.right.direction)}`,
       'Last closures of the eyes (newest first): ms, closure, eyeSquint, cheekSquint, browDown, down, verdict',
       ...this.closures.map(
         (c) =>

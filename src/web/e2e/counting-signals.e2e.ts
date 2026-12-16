@@ -39,7 +39,7 @@ test.describe('Liczenie (Counting) with the signal buttons', () => {
       'Ręka +5',
       'Skinienie: tak',
       'Kręcenie głową: nie',
-      'Głowa w prawo: koniec',
+      'Koniec zdania: czytaj',
     ]) {
       await expect(panel.getByRole('button', { name })).toBeVisible();
     }
@@ -67,7 +67,7 @@ test.describe('Liczenie (Counting) with the signal buttons', () => {
     expect(await spoken(page)).toEqual(['W', 'A']);
 
     // Reading aloud asks first (shown, not said), and reads on a nod.
-    await signal(page, 'Głowa w prawo: koniec').click();
+    await signal(page, 'Koniec zdania: czytaj').click();
     await expect(question(page)).toHaveText('Przeczytać na głos?');
     await signal(page, 'Skinienie: tak').click();
     await expect.poll(() => spoken(page)).toEqual(['W', 'A', 'A']);
@@ -100,7 +100,7 @@ test.describe('Liczenie (Counting) with the signal buttons', () => {
     await expect(sentence(page)).toHaveText('W');
     await expect(page.getByTestId('announcer')).toHaveText('Dodano W');
 
-    await signal(page, 'Głowa w prawo: koniec').click();
+    await signal(page, 'Koniec zdania: czytaj').click();
     await expect(question(page)).toHaveText('Przeczytać na głos?');
     expect(await spoken(page)).not.toContain('W ');
     await signal(page, 'Skinienie: tak').click();
@@ -165,7 +165,7 @@ test.describe('for a listener (spec 008)', () => {
     test.slow();
     await page.getByRole('table').getByRole('button', { name: 'A', exact: true }).click();
     await endSpeech(page);
-    await signal(page, 'Głowa w prawo: koniec').click();
+    await signal(page, 'Koniec zdania: czytaj').click();
     await signal(page, 'Skinienie: tak').click();
     await expect.poll(() => spoken(page)).toContain('A');
     await endSpeech(page); // the reading ends

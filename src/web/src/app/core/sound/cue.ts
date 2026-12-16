@@ -40,8 +40,8 @@ export const AUDIO = new InjectionToken<() => AudioLike | null>('AUDIO', {
 export type Cue = FaceSignal | 'ROW_READY';
 
 /**
- * A tone (or two) per signal: a short high blip for +1, a lower one for +5, rising for yes, falling for no, a long
- * tone for finish. Quiet (gain 0.15) and short (each tone under 0.3 s), so it never covers the voice.
+ * A tone (or two) per signal: a short high blip for +1, a lower one for +5, rising for yes, falling for no (the
+ * long tone for head right went with it, spec 023). Quiet (gain 0.15) and short (each tone under 0.3 s), so it never covers the voice.
  * ROW_READY is a soft rising chime, C-E-G (a major triad, spec 012, R7): three notes, so it can't be mistaken for
  * the two-note yes, and its last note rings a little longer, like a bell that says "now".
  */
@@ -56,7 +56,6 @@ export const CUES: Record<Cue, readonly { readonly hz: number; readonly ms: numb
     { hz: 660, ms: 90 },
     { hz: 440, ms: 110 },
   ],
-  RIGHT: [{ hz: 587, ms: 260 }],
   ROW_READY: [
     { hz: 523, ms: 90 },
     { hz: 659, ms: 90 },

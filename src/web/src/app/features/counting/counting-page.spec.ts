@@ -70,7 +70,7 @@ describe('CountingPage (spec 007, R4, R5)', () => {
   it('the hint says what a nod and a shake do now: a space and undo at the columns, a pause or start over while he counts (spec 009)', async () => {
     const { fixture, button, text } = await render();
     expect(text('hint')).toBe(
-      'Nod without a number = space (end of a word) · Shake your head = undo the last letter',
+      'Nod without a number = space (end of a word) · A second nod = read it aloud? · Shake your head = undo the last letter',
     );
     button('Blink +1').click();
     await fixture.whenStable();

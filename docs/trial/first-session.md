@@ -35,9 +35,10 @@ is written as numbers or short notes; no picture of him is taken or kept (`docs/
 - [ ] Note: "Twarz w kadrze" (Face in view) yes most of the time? FPS, analysis median and p95, engine (GPU or CPU).
 - [ ] Ask for a few strong blinks and watch both meters: "Mrugnięcie" (Blink) and "Zaciśnięcie powiek" (Lids squeezed). Then let him
       blink normally for a while: his ordinary blinks should squeeze clearly less. Note both levels.
-- [ ] Ask for a glance at his left hand (a quick turn of the head to his left and back), a nod, a shake, head right;
-      watch the head angles move (signed, from his neutral) and the "Wykryte sygnały" (Detected signals) list. Note the
-      last head movements with their verdicts (`hand`, `small`, `slow`, `shake`, `otherSide`, `tooSoon`).
+- [ ] Ask for a glance at each hand (a quick turn of the head to that side and back), a nod, a shake, as he does
+      them; watch the head angles move (signed, from his neutral) and the "Wykryte sygnały" (Detected signals) list.
+      Note the last head movements with their verdicts (`hand`, `nod`, `nodSlow`, `nodTurned`, `shake`,
+      `shakeOneSide`, `small`, `slow`, `tooSoon`; spec 023).
 - [ ] After 10 minutes: "Kopiuj wyniki" (Copy the results) → paste into the ADR-0006 table (device, browser, light).
 - [ ] Repeat with other light (evening lamp) and, if he wears them, with glasses.
 
@@ -47,10 +48,13 @@ is written as numbers or short notes; no picture of him is taken or kept (`docs/
       (At rest, facing the screen) let him blink as usual for about 10 s: "Zwykłe mrugnięcia" (Ordinary blinks) at least 2.
 - [ ] Note the result's message on his blink (a guess, or strong and ordinary look alike) and which cue was chosen.
 - [ ] Note per step "Wykryto n z k" (Detected n of k). A step at 0: repeat it once; if still 0, skip it and note why.
-- [ ] Step "Ręka (+5)" (Hand (+5)): two glances at his left hand, as he does them ("turn your head to your left hand and
-      back, twice"). Note "Wykryto n z 2" (Detected n of 2), the signed angles of his last 2 head movements and their
-      verdicts. "Nie zapamiętano" (Not learnt): repeat it once; if still not learnt, note why (under 6°, or the side of
-      his head right).
+- [ ] Steps "Lewa ręka (+5)" (Left hand (+5)) and "Prawa ręka (+5)" (Right hand (+5)): two glances at that hand, as
+      he does them ("turn your head to your hand and back, twice"). Note "Wykryto n z 2" (Detected n of 2), the signed
+      angles of his last 2 head movements and their verdicts. "Nie zapamiętano" (Not learnt): repeat it once; if still
+      not learnt, note why (under 6°, or on the side of the other hand).
+- [ ] Steps "Skinienie (tak)" (Nod (yes)) and "Kręcenie głową (nie)" (Head shake (no)): his own small, slow "yes" and "no",
+      not bigger ones for the camera. Note "Wykryto n z k" (Detected n of k); the window and the amplitude are learnt
+      from them (spec 023).
 - [ ] "Zapisz kalibrację" (Save the calibration); then check in Diagnostyka (Diagnostics) that his signals appear.
 - [ ] Ustawienia (Settings) → "Zapisz kopię" (Save a backup) right after the calibration (spec 017), and keep the file
       off his phone (your phone or computer); it brings his calibration back on a new phone or after cleared data.
@@ -59,8 +63,12 @@ is written as numbers or short notes; no picture of him is taken or kept (`docs/
 
 - [ ] Ustawienia (Settings) → Kamera (Camera): "Sterowanie kamerą w Liczeniu" (Camera control in Counting) on.
 - [ ] Let him spell a short word he chooses (for example "TAK"); note how many signals were missed or extra.
-- [ ] The hand (+5) in Liczenie (Counting): a glance at his left hand gives +5; a nod or a shake does not. Count: ten
-      glances → at least eight +5 and no NOD; five nods, five shakes, two head rights → no +5 (spec 015).
+- [ ] The hand (+5) in Liczenie (Counting): a glance at either hand gives +5; a nod, a shake or a long look aside (at
+      someone) does not. Count: ten glances, five to each side → at least eight +5 and no NOD; five nods, five shakes →
+      no +5 (spec 015, 023).
+- [ ] Reading aloud with nods (spec 023): after a word, a nod adds a space; a second nod asks "Przeczytać na głos?"
+      (Read it aloud?); a third nod reads it, a shake goes back to writing. Does this suit him, or does he reach for the
+      question too early or too late?
 - [ ] If the hand fails: "Kopiuj wyniki" (Copy the results) in Diagnostyka (Diagnostics) and note the head movements
       with their verdicts; the copy has the whole profile and the signed angles.
 - [ ] Ask (yes/no): do the tones help him count? Is "only the letter" enough, or should Blinker say more (the
@@ -82,8 +90,8 @@ is written as numbers or short notes; no picture of him is taken or kept (`docs/
 # 4. Still open (from the interaction model)
 
 - [ ] Eyes closed for about 3 s as "pause" (`VERY_LONG_CLOSE`): does he want it?
-- [ ] Which hand does he glance at (left, right, both)? Only his left is detected (spec 015); note whether he also
-      turns his head to his right for it, which is head right.
+- [ ] Which hand does he glance at (left, right, both)? Both are detected (spec 023); note which he uses, and whether
+      a glance to one side is ever taken for a shake.
 - [ ] Shortcuts for frequent words: worth designing now?
 - [ ] **The voice.** Which on-device voice his device uses (Ustawienia (Settings), "Posłuchaj" (Listen)), and on
       Android whether the Polish voice is downloaded for offline use. Is it good enough for him and the people around

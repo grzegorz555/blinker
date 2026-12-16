@@ -114,7 +114,7 @@ test.describe('Liczenie (Counting) screen', () => {
   }) => {
     const space = page.getByRole('button', { name: 'Spacja', exact: true });
     await expect(page.getByTestId('hint')).toHaveText(
-      'Kiwnij bez liczby = spacja (koniec słowa) · Pokręć głową = cofnij literę',
+      'Kiwnij bez liczby = spacja (koniec słowa) · Drugie kiwnięcie = przeczytać? · Pokręć głową = cofnij literę',
     );
     await space.click();
     await expect(sentence(page)).toHaveText('');

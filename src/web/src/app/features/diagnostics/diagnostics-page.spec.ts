@@ -167,7 +167,7 @@ describe('DiagnosticsPage (spec 010, R4)', () => {
     await fixture.whenStable();
     const copied = (writeText.mock.calls[0] as unknown as [string])[0];
     expect(copied).toMatch(/\n {2}\d+, -50\.0, 9\.0, HAND, hand\n/);
-    // The whole profile, whether it is calibrated, and his sides in words (spec 015, R10).    expect(copied).toContain('Profile: defaults (not calibrated)');    expect(copied).toContain('"hand":{"amplitude":25,"direction":-1');    expect(copied).toContain('"neutral":{"yaw":0,"pitch":0}');    expect(copied).toContain('Sides: his left = yaw -1, his right = yaw +1');
+    // The whole profile, whether it is calibrated, and his sides in words (spec 015, R10).    expect(copied).toContain('Profile: defaults (not calibrated)');    expect(copied).toContain('"hand":{"amplitude":25,"direction":-1');    expect(copied).toContain('"neutral":{"yaw":0,"pitch":0}');    expect(copied).toContain('Sides: his left hand = yaw -1, his right hand = yaw +1');
   });
 
   it('says why the camera stopped, in text', async () => {

@@ -37,11 +37,15 @@ export interface SignalProfile {
   };
   /** Shake: yaw past the amplitude to one side, then the other, within windowMs. */
   readonly shake: { readonly amplitude: number; readonly windowMs: number };
-  /** Head right: yaw past the amplitude in the direction of his right, held for holdMs. */
+  /**
+   * His right hand (spec 023, R6): a quick turn of the head to his right past the amplitude and back within windowMs,
+   * like the left hand. `direction` is the sign of the yaw towards his right. It was head right before spec 023; a
+   * stored head right lies on the same side, so it works as the right hand at once (R9).
+   */
   readonly right: {
     readonly amplitude: number;
     readonly direction: -1 | 1;
-    readonly holdMs: number;
+    readonly windowMs: number;
   };
   /** Quiet time after any signal. */
   readonly refractoryMs: number;
@@ -56,7 +60,7 @@ export const DEFAULT_PROFILE: SignalProfile = {
   hand: { amplitude: 25, direction: -1, pitch: 0, windowMs: 1500 },
   nod: { amplitude: 12, direction: 0, windowMs: 1200 },
   shake: { amplitude: 10, windowMs: 1500 },
-  right: { amplitude: 20, direction: 1, holdMs: 300 },
+  right: { amplitude: 25, direction: 1, windowMs: 1500 },
   refractoryMs: 400,
 };
 
@@ -66,7 +70,6 @@ export const PROFILE_LIMITS = {
   squeeze: [0.15, 1],
   blinkMinMs: [250, 2000],
   blinkMaxMs: [1000, 6000],
-  holdMs: [100, 2000],
   amplitude: [4, 45],
   windowMs: [400, 4000],
   angle: [-60, 60],
@@ -117,7 +120,8 @@ export function validateProfile(data: unknown): SignalProfile | null {
     inRange(s['windowMs'], L.windowMs) &&
     inRange(r['amplitude'], L.amplitude) &&
     [-1, 1].includes(r['direction'] as number) &&
-    inRange(r['holdMs'], L.holdMs) &&
+    // The right hand of spec 023 (R9): `windowMs` added; the `holdMs` of head right is ignored.
+    optional(r['windowMs'], (v) => inRange(v, L.windowMs)) &&
     inRange(p['refractoryMs'], L.refractoryMs);
   if (!ok) return null;
   return {
@@ -146,7 +150,7 @@ export function validateProfile(data: unknown): SignalProfile | null {
     right: {
       amplitude: r['amplitude'] as number,
       direction: r['direction'] as -1 | 1,
-      holdMs: r['holdMs'] as number,
+      windowMs: (r['windowMs'] as number | undefined) ?? DEFAULT_PROFILE.right.windowMs,
     },
     refractoryMs: p['refractoryMs'] as number,
   };
