@@ -33,4 +33,8 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: typescript
         update-types: [version-update:semver-major]
+      # jsdom 31.2.0 and 31.3.0 break Vitest 5.1.2: 'Vitest cannot read the bytes of a jsdom Blob' in the backup
+      # tests (spec 017; PR #112). 31.1.0 passes. Lift this once a Vitest release reads the newer jsdom Blob.
+      - dependency-name: jsdom
+        versions: ['>= 31.2.0']
     open-pull-requests-limit: 5
