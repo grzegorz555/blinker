@@ -1,5 +1,47 @@
 # Log
 
+## 2026-12-16 (batch: a yes and no he can give, and a hand on both sides; Kalibracja (Calibration) waits for the camera; a better voice without a backend; jsdom held)
+- PR #113: Dependabot ignores `jsdom >= 31.2.0`, which breaks two "Kopia w pliku" (Backup file) unit tests (`Vitest cannot read the bytes of a jsdom Blob`) with the newest Vitest; security updates still come. Lift it once Vitest reads the newer Blob.
+- PR #104: spec [023](specs/023-clear-yes-no/spec.md) done, after the 2026-12-07 diagnostics had no nod or shake at all. A nod ends halfway back from its peak, in a window learnt from his nods (1.5 × the longest, 1.2–3 s); the shake amplitude is half the median of his swings, so his ±11° shakes count. A quick turn to his right and back is his right hand (+5), and a long look aside is nothing (the step "Głowa w prawo" (Head right) becomes "Prawa ręka (+5)" (Right hand (+5))). A nod after a word is a space, a second nod asks "Przeczytać na głos?" (Read it aloud?), a third reads. Diagnostyka (Diagnostics) says why a nod or a shake did not count. He needs a new calibration.
+- PR #101: spec [022](specs/022-calibration-needs-camera/spec.md) done. With the camera off, refused or failed, "Dalej" (Next) and "Pomiń ten krok" (Skip this step) are greyed out (focusable, with the tooltip "Najpierw włącz kamerę." (Turn on the camera first.)), nothing is said aloud, one camera button turns it on and off, and a blocked camera opens the camera help.
+- PR #100: the [first-session checklist](trial/first-session.md) checks the on-device voice; the backlog records that a better voice needs no backend (Piper in WebAssembly with Polish CC0 voices), at 63 MB per voice, an unmeasured load on the phone and a GPL-3.0 phonemizer to settle first.
+
+## 2026-12-06 (batch: spec 022 for approval; OSV advisories)
+- PR #102: OSV-Scanner failed on every PR since 2026-12-04. The minimatch override pins 11.0.10; glob 7.2.3 (through `@lhci/cli` and rimraf 3) gets an exception until 2027-03-31, because it has no fix; the withdrawn picomatch exception is removed ([security](conventions/security.md)).
+- PR #99: spec [022](specs/022-calibration-needs-camera/spec.md), approved by the author: going through Kalibracja (Calibration) with the camera off makes no sense, so the wizard waits for the camera.
+
+## 2026-12-05 (e2e for large screens)
+- PR #98: `e2e/large-screens.e2e.ts` for spec 020: one column up to 1440 px, 2–3 columns at 1920 and 2560 px, Diagnostyka (Diagnostics) side by side, the preview beside the step in Kalibracja (Calibration), no horizontal scroll, axe, and the same Tab order; each also with Verdana. The sticky Kamera (Camera) card stays (the author).
+
+## 2026-12-04 (batch: a calm background; every dialog fades; the device, not the phone)
+- PR #97: spec [021](specs/021-background/spec.md) done. A soft glow behind the cards on every page except Liczenie (Counting), and from 1600×1000 the outline of an eye rising from the bottom right. Only `forced-colors` drops it: Chromium on Windows maps `prefers-reduced-transparency` to the system "Transparency effects", off on the author's PC.
+- PR #96: spec 021, approved by the author (variant B of the background prototype).
+- PR #95: texts say the device (urządzenie) or the screen instead of the phone, in the app and the user guide, because Blinker also runs on a tablet or a laptop.
+- PR #94: the camera help opens with `DIALOG_MOTION` too, and `scripts/dialog-motion.test.mjs` fails on any `MatDialog.open` without it. Not a global default: that token puts the whole dialog module in the initial bundle (over the 500 kB budget).
+
+## 2026-12-01 (batch: large screens; hover on a focused control; cross-spawn)
+- PR #91: spec [020](specs/020-large-screens/spec.md) done. From 1600 px the cards of Ustawienia (Settings), Zdania (Sentences) and Tablice (Boards) flow in up to 3 columns, Diagnostyka (Diagnostics) puts Kamera (Camera) beside Odczyty (Readings), and Kalibracja (Calibration) shows a 40rem preview beside the step; the DOM order is unchanged.
+- PR #90: `cross-spawn` 7.1.2 in the lockfile for the critical GHSA-ghv9-86vm-4v8m, which blocked every PR.
+- PR #89: a focused Material button or switch still shows the hover (both state layers add up), and the links in O Blinkerze (About Blinker) get one; `e2e/hover-states.e2e.ts` hovers and presses every enabled control.
+
+## 2026-11-30 (batch: O Blinkerze (About Blinker) as a tab; help for a blocked camera; dialogs fade; the pointer and the hover)
+- PR #87: O Blinkerze (About Blinker) is a page and the last tab, "Info", in place of the (i) from #79. Each bar column is at least as wide as its label, so six items fit at 320 px; below 420 px high the rail items are shorter.
+- PR #86: the sentence actions in Liczenie (Counting) show an M3 state layer on hover (only with `hover: hover`) and on press.
+- PR #85: with the camera blocked, the help shows only the steps for this device, a line to reload (or reopen the installed app) and "Zamknij" (Close); "Spróbuj ponownie" (Try again) only when the browser can still ask, and a refused retry brings the help back in the blocked form.
+- PR #84: the About dialog opens with `DIALOG_MOTION` (superseded by #87, which removed the dialog).
+- PR #83: every enabled control shows the pointer for a mouse, from one rule in `styles.css` (Tailwind 4 and Material leave the arrow); [frontend](conventions/frontend.md) records it.
+- PR #82: "Bez zgody" (No permission) is a button that opens "Jak włączyć kamerę" (How to turn the camera on), with the steps for Android, iPhone or iPad and a computer; the camera starts by itself once allowed (Permissions API `change`).
+- PR #81: a dialog and its backdrop fade out together (`DIALOG_MOTION`, exit 150 ms, and a 150 ms backdrop fade); before, Material removed the overlay at about 60 % of the 400 ms backdrop fade ([learning](knowledge/dialog-backdrop-fade.md)).
+
+## 2026-11-29 (batch: the About dialog; the counting top bar under the style budget)
+- PR #80: the top bar actions of Liczenie (Counting) are their own component, `CountingBar`, so the page CSS is under the 4 kB budget and the build has no warnings; no visible change.
+- PR #79: an (i) beside the title of Liczenie (Counting) opened a dialog about Blinker, loaded on the first press (replaced by a tab in #87).
+
+## 2026-11-28 (batch: switches, stable docs, neutral wording)
+- PR #78: the app and the user guide speak without pronouns ("Sygnały" (Signals), "Poproś o 3 mocne mrugnięcia" (Ask for 3 strong blinks), "wbudowana tablica" (the built-in board)), because Blinker may have more than one user; specs and other docs still describe the friend.
+- PR #77: the docs in force are `status: stable`; `draft` only while something is open (ADR-0006, spec 016, the first-session checklist, the backlog), recorded in [git](conventions/git.md), "Shared lists".
+- PR #76: 12 px between every switch and its label.
+
 ## 2026-11-28 (batch: favorite phrases; a bar of time left and a close button on toasts; the camera hint)
 - PR #69: spec [019](specs/019-favorite-phrases/spec.md), approved by the author: favorite phrases recognized from the first letters of the sentence and asked aloud, off by default, the list empty at first.
 - PR #70: spec 019 done. Zdania (Sentences) keeps up to 20 phrases (typed, or a star in the history; moved with Up and Down, deleted with Cofnij (Undo)). With "Podpowiadaj ulubione zwroty" (Suggest favorite phrases) on, when his letters from the start of the sentence fit exactly one phrase and the pause has passed (2.5 s), Blinker asks "Zmień pozycję?" (Change my position?) aloud: a nod takes it as one undoable step, a shake refuses it for the sentence. A short phrase also counts as a match, so "PI" with "Pić" and "Pić herbatę" offers nothing. The phrases are in a backup and in "Usuń wszystkie dane" (Delete all data).
